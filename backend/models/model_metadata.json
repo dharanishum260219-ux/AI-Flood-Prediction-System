@@ -1,7 +1,7 @@
 {
   "model_name": "XGBoost",
   "model_version": "xgboost-1.0.0",
-  "trained_at": "2026-12-10T15:03:03.362776+00:00",
+  "trained_at": "2026-12-10T19:24:05.345494+00:00",
   "xgboost_version": "3.4.1",
   "random_state": 42,
   "training_data": "data\\raw\\flood_data.csv",

@@ -1,7 +1,7 @@
 {
   "model_name": "XGBoost",
   "model_version": "xgboost-1.0.0",
-  "trained_at": "2026-12-10T15:03:03.362776+00:00",
+  "trained_at": "2026-12-10T19:24:05.345494+00:00",
   "dataset_audit": "data\\processed\\xgboost_dataset_audit.json",
   "split_method": "Existing chronological 70/15/15 date-grouped splits; no shuffling.",
   "selected_features_in_order": [
