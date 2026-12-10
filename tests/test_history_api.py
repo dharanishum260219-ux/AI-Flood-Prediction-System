@@ -25,7 +25,7 @@ def test_chart_history_reads_selected_station_from_sqlite():
                 risk_level,flood_outcome,actual_outcome,model,provenance_json,inputs_json)
                 VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
                 ("pred-a", "station-a", "2026-12-01T01:00:00Z", "2026-12-01", 0.72,
-                 2, 1, None, "Random Forest", provenance, "{}"),
+                 2, 1, None, "XGBoost", provenance, "{}"),
             )
         response = client.get("/api/history", params={"locationId": "station-a"})
 

@@ -1,14 +1,48 @@
-# Architecture
+# System architecture
 
-- `frontend/` is the React/Vite dashboard integrated with the OpenAPI routes through Axios. While visible, it refreshes weather, rainfall, river availability, SQLite chart history, predictions, and dashboard notifications every five minutes by default. After an initial successful prediction, changes to model-used daily rain or mean temperature trigger recalculation; user-supplied humidity, discharge, and soil moisture are preserved. `frontend/src/components/` contains the modular navbar, dashboard cards, map, history, and alert panels.
-- `backend/api/` contains FastAPI routers for health, locations, Open-Meteo weather/rainfall, river availability, predictions, prediction history, chart history, and alerts. `GET /api/history` returns location-filtered SQLite time series for the dashboard charts.
-- `backend/schemas/api.py` defines request and response payloads with the OpenAPI camelCase field names.
-- `backend/services/open_meteo.py` makes timeout-bound requests to the forecast and historical archive endpoints. `backend/services/history_service.py` stores and retrieves API prediction rows. `backend/services/alert_service.py` creates deduplicated, threshold-triggered dashboard-only notices; it does not send public, email, or SMS warnings.
-- `backend/database/database.py` defines the six location-linked tables (`locations`, `predictions`, `weather_history`, `rainfall_history`, `river_history`, and `alerts`) and shared persistence helpers. Prediction rows have an optional `actual_outcome`, which remains empty until a ground-truth outcome is recorded; model output is never copied into it. `backend/database/connection.py` initializes them while retaining the legacy tables for compatibility. `data/floodwatch.sqlite3` is the default local database.
-- `backend/models/` holds the pre-existing binary Random Forest and the separately trained three-class risk model. The risk model can be rebuilt with `python -m backend.train_risk_model`.
-- `backend/openapi.json` is the source contract served by Swagger/OpenAPI compatibility tests.
-- `backend/train_model.py` and `backend/train_risk_model.py` train binary and three-class classifiers using the same five ordered inputs. Successful location, weather, rainfall, river, prediction, and alert responses are stored with timestamps and location identifiers. `backend/preprocess.py` validates data but does not create flood labels.
-- `data/raw/flood_data.csv` is a bundled demonstration dataset. Flood labels are provisional, and river-level readings and verified thresholds are absent.
-- `tests/` contains independent FastAPI TestClient tests. External weather requests are mocked; live provider connectivity is not assumed by the test suite.
+```mermaid
+flowchart TB
+  User([User]) --> UI[React dashboard<br/>Vite :5173]
+  UI -->|Axios /api requests| Proxy[Vite development proxy]
+  Proxy --> API[FastAPI<br/>127.0.0.1:8000]
+  subgraph Inputs[Verified inputs and sources]
+    Weather[Open-Meteo weather and rainfall]
+    Stations[Bundled location and discharge CSV]
+    Manual[Operator-supplied humidity, discharge, soil moisture]
+  end
+  subgraph Models[Trained models]
+    Binary[XGBoost binary<br/>Flood_Outcome]
+    Risk[XGBoost multiclass<br/>Flood_Risk_Level]
+  end
+  API --> Weather
+  API --> Stations
+  UI --> Manual
+  API -->|validated, ordered features| Binary
+  API -->|same ordered features| Risk
+  API <-->|locations, observations, predictions, alerts| DB[(SQLite)]
+  API -->|JSON and provenance| Proxy --> UI
+```
 
-The prediction routes mark model output as simulated because the source labels have not been validated. Alert delivery currently stores dashboard notifications only; email and SMS are not configured.
+## Data and prediction flow
+
+React's Axios client calls the FastAPI routers through Vite's `/api` proxy. FastAPI validates requests with Pydantic, gets weather and rainfall from Open-Meteo, gets station metadata from the bundled CSV, and loads two native XGBoost JSON models at startup. It never retrains as part of server startup. Missing required model inputs are not fabricated.
+
+The classifiers use these inputs in this exact order: `rain_mm`, `temperature_mean_c`, `relative_humidity_mean_pct`, `river_discharge_m3s`, `soil_moisture_0_100cm_m3m3`. The application reports binary output (0 No Flood, 1 Flood) and risk class (0 Low, 1 Medium, 2 High) independently. If they disagree, the response marks the inconsistency without rewriting either model output.
+
+Successful predictions, feature values, risk probabilities, model version, timestamp and provenance are persisted to SQLite. The schema migration is additive and preserves pre-existing rows. History, map, alert and chart routes read from the same database. Alerts are dashboard-only, deduplicated notices; no email/SMS service is configured.
+
+## Model and data limitations
+
+The source CSV has 13,390 rows and five complete numeric model features. The labels are provisional; their origin and forecast horizon are undocumented. Binary Flood is exactly equivalent to risk class High in every row, so the outputs are not independently labelled ground truths. The risk Low/Medium definition is unknown. Test metrics therefore describe agreement with supplied labels, not validated flood forecasting performance.
+
+The model feature `river_discharge_m3s` is discharge, not river water level. The bundled station/discharge data is demonstration/simulated data, not a current authorized gauge feed. Open-Meteo weather/rainfall are external provider observations/forecasts and retain provenance/timestamps. App results do not replace official emergency guidance.
+
+## Main modules
+
+- `backend/app/main.py`: CORS, routers, model metadata checks, XGBoost model loading and health-facing startup state.
+- `backend/train_model.py`: dataset audit, chronological grouped CV, validation early stopping, parameter selection, dual model training, metrics, plots and native JSON artifacts.
+- `backend/api/prediction.py`: ordered feature mapping, both model predictions, response provenance, persistence and alert handoff.
+- `backend/database/`: SQLite schema, additive migrations and connections.
+- `backend/services/`: Open-Meteo, history persistence and dashboard alert deduplication.
+- `backend/openapi.json`: checked-in Swagger contract.
+- `frontend/src/services/api.js`: centralized browser API client.

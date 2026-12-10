@@ -1,0 +1,149 @@
+{
+  "dataset": "data\\raw\\flood_data.csv",
+  "rows": 13390,
+  "columns": [
+    "date",
+    "location",
+    "river",
+    "basin",
+    "dhm_station",
+    "latitude",
+    "longitude",
+    "elevation_m",
+    "precipitation_mm",
+    "soil_moisture_0_100cm_m3m3",
+    "rain_mm",
+    "temperature_mean_c",
+    "dew_point_mean_c",
+    "precipitation_hours",
+    "relative_humidity_mean_pct",
+    "wind_speed_max_kmh",
+    "wind_gusts_max_kmh",
+    "wind_direction_dominant_deg",
+    "river_discharge_m3s",
+    "Flood_Outcome",
+    "Flood_Risk_Level"
+  ],
+  "missing_values_total": 0,
+  "duplicate_rows": 0,
+  "duplicate_date_location_rows": 0,
+  "date_range_utc": {
+    "start": "2023-01-01T00:00:00+00:00",
+    "end": "2026-08-31T00:00:00+00:00"
+  },
+  "unique_locations": 10,
+  "coordinate_bounds": {
+    "latitude": [
+      26.855192,
+      29.67442
+    ],
+    "longitude": [
+      80.56268,
+      87.152283
+    ],
+    "coordinates_constant_per_location": true
+  },
+  "numeric_feature_ranges": {
+    "rain_mm": {
+      "min": 0.0,
+      "max": 343.7
+    },
+    "temperature_mean_c": {
+      "min": 5.4,
+      "max": 36.4
+    },
+    "relative_humidity_mean_pct": {
+      "min": 12.0,
+      "max": 100.0
+    },
+    "river_discharge_m3s": {
+      "min": 0.0,
+      "max": 3175.87
+    },
+    "soil_moisture_0_100cm_m3m3": {
+      "min": 0.02,
+      "max": 0.514
+    }
+  },
+  "features_used_in_order": [
+    "rain_mm",
+    "temperature_mean_c",
+    "relative_humidity_mean_pct",
+    "river_discharge_m3s",
+    "soil_moisture_0_100cm_m3m3"
+  ],
+  "other_columns_excluded_from_model": [
+    "river",
+    "basin",
+    "dhm_station",
+    "latitude",
+    "longitude",
+    "elevation_m",
+    "precipitation_mm",
+    "dew_point_mean_c",
+    "precipitation_hours",
+    "wind_speed_max_kmh",
+    "wind_gusts_max_kmh",
+    "wind_direction_dominant_deg"
+  ],
+  "preprocessing": "Numeric validation only; no imputation, scaling, encoding, or label modification. Date, location, coordinates, station metadata, and both targets are excluded from model features.",
+  "label_origin": "Not documented in the CSV or repository metadata; labels are provisional and must not be interpreted as verified flood observations.",
+  "label_relationship": {
+    "Flood_Outcome_equals_Flood_Risk_Level_is_2_for_every_row": true,
+    "cross_tab_rows_outcome_0_1_columns_risk_0_1_2": [
+      [
+        8042,
+        4255,
+        0
+      ],
+      [
+        0,
+        0,
+        1093
+      ]
+    ],
+    "interpretation": "High Risk is exactly equivalent to Flood_Outcome=1 in this dataset. The Low/Medium distinction and event definition are undocumented; the targets are not independent ground truth."
+  },
+  "target_counts": {
+    "Flood_Outcome": {
+      "0": 12297,
+      "1": 1093
+    },
+    "Flood_Risk_Level": {
+      "0": 8042,
+      "1": 4255,
+      "2": 1093
+    }
+  },
+  "target_shares": {
+    "Flood_Outcome": {
+      "0": 0.9183719193427932,
+      "1": 0.08162808065720686
+    },
+    "Flood_Risk_Level": {
+      "0": 0.6005974607916356,
+      "1": 0.3177744585511576,
+      "2": 0.08162808065720686
+    }
+  },
+  "chronological_splits": {
+    "train": {
+      "start": "2023-01-01T00:00:00+00:00",
+      "end": "2025-07-25T00:00:00+00:00",
+      "rows": 9370
+    },
+    "validation": {
+      "start": "2025-07-26T00:00:00+00:00",
+      "end": "2026-02-11T00:00:00+00:00",
+      "rows": 2010
+    },
+    "test": {
+      "start": "2026-02-12T00:00:00+00:00",
+      "end": "2026-08-31T00:00:00+00:00",
+      "rows": 2010
+    }
+  },
+  "split_rows_equal_raw_rows": true,
+  "random_state": 42,
+  "warning": "Evaluation measures agreement with provisional labels, not real-world flood forecasting performance."
+}

@@ -445,6 +445,7 @@
     "start_date": "2023-01-01T00:00:00+00:00",
     "end_date": "2025-07-25T00:00:00+00:00"
   },
-  "model_file": "backend\\models\\flood_random_forest.joblib",
-  "warning": "Metrics are based on provisional labels and are not evidence of real-world flood forecast skill."
+  "model_file": null,
+  "warning": "Metrics are based on provisional labels and are not evidence of real-world flood forecast skill.",
+  "artifact_status": "Random Forest binary removed after XGBoost replacement passed integration tests; metrics retained only as historical baseline."
 }

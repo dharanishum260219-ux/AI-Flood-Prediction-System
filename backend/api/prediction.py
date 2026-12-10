@@ -1,4 +1,4 @@
-"""Binary flood and three-class risk predictions from validated RF artifacts."""
+"""Binary flood and three-class risk predictions from validated XGBoost models."""
 from datetime import datetime, timezone
 from uuid import uuid4
 import numpy as np
@@ -15,7 +15,7 @@ def predict(payload: PredictionRequest, request: Request):
     binary = request.app.state.flood_model
     risk = request.app.state.risk_model
     if binary is None or risk is None:
-        detail = request.app.state.model_load_error or request.app.state.risk_model_load_error or "A required Random Forest artifact is unavailable."
+        detail = request.app.state.model_load_error or request.app.state.risk_model_load_error or "A required XGBoost model is unavailable."
         raise HTTPException(status_code=503, detail=detail)
     values = payload.model_dump()
     inputs = {"rain_mm": values["rain_mm"], "temperature_mean_c": values["temperature_mean_c"],
@@ -43,16 +43,24 @@ def predict(payload: PredictionRequest, request: Request):
     risk_probabilities = risk_model.predict_proba(row)[0]
     flood_risk_level = int(risk_classes[int(np.argmax(risk_probabilities))])
     created = datetime.now(timezone.utc)
+    consistency_warning = None
+    if flood_outcome != int(flood_risk_level == 2):
+        consistency_warning = ("The binary flood outcome and three-class risk result disagree. "
+                              "Both model outputs are shown independently; review the provisional labels.")
+    model_version = binary.get("model_version")
     provenance = DataProvenance(
-        dataSource="Random Forest models trained on provisional Flood_Outcome and Flood_Risk_Level CSV labels",
+        dataSource="XGBoost models trained on provisional Flood_Outcome and Flood_Risk_Level CSV labels",
         dataType="simulated", isSimulated=True, retrievedAt=created,
     )
     result = {
         "predictionId": str(uuid4()), "location": payload.location, "latitude": payload.latitude,
         "longitude": payload.longitude, "floodProbability": flood_probability,
         "floodRiskLevel": flood_risk_level, "floodOutcome": flood_outcome,
-        "model": "Random Forest (binary and three-class)", "createdAt": created,
-        "provenance": provenance,
+        "model": "XGBoost (binary and three-class)", "modelVersion": model_version,
+        "riskProbabilities": {str(label): float(risk_probabilities[i]) for i, label in enumerate(risk_classes)},
+        "inputFeatures": inputs, "consistencyWarning": consistency_warning,
+        "warning": "Model-based research estimate only; not an official warning or emergency guidance.",
+        "createdAt": created, "provenance": provenance,
     }
     prediction_inputs = payload.model_dump(mode="json")
     save_api_prediction(prediction_inputs, result)

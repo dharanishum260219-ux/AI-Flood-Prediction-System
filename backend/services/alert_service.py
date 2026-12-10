@@ -43,7 +43,7 @@ def create_prediction_dashboard_alert(inputs: dict, prediction: dict) -> dict | 
     dedupe_hash = hashlib.sha256(dedupe_value.encode("utf-8")).hexdigest()
     risk_name = RISK_NAMES[risk_level]
     message = (
-        f"PROVISIONAL DASHBOARD NOTICE: The research Random Forest returned {risk_name} "
+        f"PROVISIONAL DASHBOARD NOTICE: The research XGBoost model returned {risk_name} "
         f"for {name}. This model uses provisional labels and is not an official warning. "
         "Check verified local measurements and official guidance."
     )

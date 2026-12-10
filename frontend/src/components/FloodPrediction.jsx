@@ -125,7 +125,7 @@ export default function FloodPrediction({ location, weather, rainfall, modelRead
   const riskName = result ? riskNames[result.floodRiskLevel] : '';
 
   return <article className="panel analysis" id="analysis">
-    <div className="data-panel-title"><div className="data-panel-icon"><Activity size={15} /></div><div><h3>Random Forest analysis</h3><p>Daily measurements; unknown inputs are never filled automatically.</p></div><span className="model-tag">{modelReady ? 'READY' : 'UNAVAILABLE'}</span></div>
+    <div className="data-panel-title"><div className="data-panel-icon"><Activity size={15} /></div><div><h3>XGBoost analysis</h3><p>Daily measurements; unknown inputs are never filled automatically.</p></div><span className="model-tag">{modelReady ? 'READY' : 'UNAVAILABLE'}</span></div>
     <form onSubmit={submit}>
       <div className="form-data-note"><b>Review source and measurement time.</b> Weather and rainfall update periodically. After the first successful prediction, the model recalculates when its fresh rainfall or temperature features change. Humidity mean, discharge, and soil moisture remain user supplied.</div>
       <div className="input-grid connected-inputs">
@@ -138,7 +138,7 @@ export default function FloodPrediction({ location, weather, rainfall, modelRead
         </div>
         <label>Soil moisture (0–100 cm)<span>m³/m³ · measured input</span><input name="soilMoisture0To100cmM3m3" type="number" min="0" max="1" step="any" required value={inputs.soilMoisture0To100cmM3m3} onChange={updateInput} /></label>
       </div>
-      <button className="primary-button" type="submit" disabled={busy || !location || !modelReady || !complete}>{busy ? 'Calculating…' : 'Run Random Forest analysis'} <ArrowUpRight size={14} /></button>
+      <button className="primary-button" type="submit" disabled={busy || !location || !modelReady || !complete}>{busy ? 'Calculating…' : 'Run XGBoost analysis'} <ArrowUpRight size={14} /></button>
       {error && <p className="error" role="alert">{error}</p>}
       {autoStatus && <p className="auto-prediction-status" aria-live="polite">{autoStatus}</p>}
       {!modelReady && <p className="error">One or more model artifacts are unavailable.</p>}
@@ -147,6 +147,10 @@ export default function FloodPrediction({ location, weather, rainfall, modelRead
       <div className="result-head"><span>PREDICTION · PROVISIONAL LABELS</span><b>NOT AN ALERT</b></div>
       <div className="result-main"><div><strong className={`risk-result-badge risk-${result.floodRiskLevel}`}>{riskName}</strong><p>Flood outcome: <b>{result.floodOutcome === 1 ? 'Flood (1)' : 'No Flood (0)'}</b>. This is not a validated forecast.</p></div><b className="percent">{(result.floodProbability * 100).toFixed(1)}<small>%</small></b></div>
       <div className="prediction-meta"><span>Risk class: {result.floodRiskLevel}</span><span>{dischargeTestSample ? `Test discharge input: ${dischargeTestSample.value} m³/s (${dischargeTestSample.percentile})` : result.provenance?.dataSource}</span></div>
+      {result.modelVersion && <div className="prediction-meta"><span>Model: {result.model} · {result.modelVersion}</span></div>}
+      {result.consistencyWarning && <p className="error" role="alert">{result.consistencyWarning}</p>}
+      {result.warning && <small>{result.warning}</small>}
+      {result.riskProbabilities && <div className="prediction-meta"><span>Risk class probabilities: {riskNames.map((name, index) => `${name} ${(result.riskProbabilities[String(index)] * 100).toFixed(1)}%`).join(' · ')}</span></div>}
     </div>}
   </article>;
 }

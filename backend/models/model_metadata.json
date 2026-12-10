@@ -1,0 +1,113 @@
+{
+  "model_name": "XGBoost",
+  "model_version": "xgboost-1.0.0",
+  "trained_at": "2026-12-10T15:03:03.362776+00:00",
+  "xgboost_version": "3.4.1",
+  "random_state": 42,
+  "training_data": "data\\raw\\flood_data.csv",
+  "data_split_method": "Existing chronological 70/15/15 date-grouped splits; no shuffling.",
+  "feature_order": [
+    "rain_mm",
+    "temperature_mean_c",
+    "relative_humidity_mean_pct",
+    "river_discharge_m3s",
+    "soil_moisture_0_100cm_m3m3"
+  ],
+  "feature_metadata": {
+    "rain_mm": {
+      "type": "number",
+      "unit": "mm",
+      "source": "daily rainfall"
+    },
+    "temperature_mean_c": {
+      "type": "number",
+      "unit": "degC",
+      "source": "daily mean temperature"
+    },
+    "relative_humidity_mean_pct": {
+      "type": "number",
+      "unit": "percent",
+      "source": "daily mean relative humidity"
+    },
+    "river_discharge_m3s": {
+      "type": "number",
+      "unit": "m3/s",
+      "source": "river discharge; not water level"
+    },
+    "soil_moisture_0_100cm_m3m3": {
+      "type": "number",
+      "unit": "m3/m3",
+      "source": "soil moisture at 0-100 cm"
+    }
+  },
+  "preprocessing": "Numeric identity transform; no encoder, imputer, or scaler. Inputs are validated and passed in this exact order.",
+  "label_status": "provisional; source and forecast horizon undocumented",
+  "label_relationship": {
+    "Flood_Outcome_equals_Flood_Risk_Level_is_2_for_every_row": true,
+    "cross_tab_rows_outcome_0_1_columns_risk_0_1_2": [
+      [
+        8042,
+        4255,
+        0
+      ],
+      [
+        0,
+        0,
+        1093
+      ]
+    ],
+    "interpretation": "High Risk is exactly equivalent to Flood_Outcome=1 in this dataset. The Low/Medium distinction and event definition are undocumented; the targets are not independent ground truth."
+  },
+  "models": {
+    "binary": {
+      "artifact": "backend\\models\\xgboost_flood_binary.json",
+      "target": "Flood_Outcome",
+      "classes": [
+        0,
+        1
+      ],
+      "class_mapping": {
+        "0": "No Flood",
+        "1": "Flood"
+      },
+      "decision_threshold": 0.23950782418251038,
+      "best_parameters": {
+        "n_estimators": 180,
+        "max_depth": 4,
+        "learning_rate": 0.05,
+        "min_child_weight": 5,
+        "subsample": 0.85,
+        "colsample_bytree": 0.9,
+        "gamma": 0.1,
+        "reg_alpha": 0.0,
+        "reg_lambda": 1.5
+      }
+    },
+    "risk": {
+      "artifact": "backend\\models\\xgboost_flood_risk.json",
+      "target": "Flood_Risk_Level",
+      "classes": [
+        0,
+        1,
+        2
+      ],
+      "class_mapping": {
+        "0": "Low Risk",
+        "1": "Medium Risk",
+        "2": "High Risk"
+      },
+      "best_parameters": {
+        "n_estimators": 120,
+        "max_depth": 3,
+        "learning_rate": 0.08,
+        "min_child_weight": 3,
+        "subsample": 0.9,
+        "colsample_bytree": 0.9,
+        "gamma": 0.0,
+        "reg_alpha": 0.0,
+        "reg_lambda": 1.0
+      }
+    }
+  },
+  "warning": "Predictions reproduce provisional labels and are not validated flood forecasts or government warnings."
+}

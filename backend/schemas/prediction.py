@@ -2,7 +2,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 class PredictionRequest(BaseModel):
-    model: Literal["xgboost", "random_forest"] = "xgboost"
+    model: Literal["xgboost"] = "xgboost"
     rainfall_24h_mm: float = Field(ge=0, le=1000)
     rainfall_72h_mm: float = Field(ge=0, le=2000)
     river_level_m: float = Field(ge=0, le=100)

@@ -123,6 +123,11 @@ class Prediction(ApiModel):
     flood_risk_level: FloodRiskLevel = Field(alias="floodRiskLevel")
     flood_outcome: Literal[0, 1] = Field(alias="floodOutcome")
     model: str | None = None
+    model_version: str | None = Field(default=None, alias="modelVersion")
+    risk_probabilities: dict[str, float] | None = Field(default=None, alias="riskProbabilities")
+    input_features: dict[str, float] | None = Field(default=None, alias="inputFeatures")
+    warning: str | None = None
+    consistency_warning: str | None = Field(default=None, alias="consistencyWarning")
     created_at: datetime = Field(alias="createdAt")
     provenance: DataProvenance
 

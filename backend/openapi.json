@@ -2,7 +2,7 @@
   "openapi": "3.0.0",
   "info": {
     "title": "Flood Monitoring and Prediction API",
-    "description": "FloodWatch API 1.1.0. Weather and rainfall use Open-Meteo. River gauge readings remain unavailable without an authorized provider feed. Prediction labels are provisional and model output is illustrative, not an official warning. Alert creation requires the X-API-Key server secret; only dashboard alerts are stored.",
+    "description": "Research API using two XGBoost models trained on provisional flood labels.",
     "version": "1.1.0"
   },
   "servers": [
@@ -12,42 +12,65 @@
     }
   ],
   "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/weather": {
       "get": {
-        "summary": "Get weather for selected coordinates",
-        "description": "Returns temperature, humidity, and current weather conditions. Proposed provider: Open-Meteo forecast API (https://api.open-meteo.com/v1/forecast). Distinguish modeled current conditions from station observations.",
-        "operationId": "getWeather",
+        "summary": "Get Weather",
+        "operationId": "get_weather_api_weather_get",
         "parameters": [
           {
             "name": "latitude",
             "in": "query",
-            "description": "Latitude of the requested location.",
             "required": true,
             "schema": {
+              "type": "number",
               "maximum": 90,
               "minimum": -90,
-              "type": "number",
-              "format": "double"
-            },
-            "example": 27.7172
+              "title": "Latitude"
+            }
           },
           {
             "name": "longitude",
             "in": "query",
-            "description": "Longitude of the requested location.",
             "required": true,
             "schema": {
+              "type": "number",
               "maximum": 180,
               "minimum": -180,
-              "type": "number",
-              "format": "double"
-            },
-            "example": 85.324
+              "title": "Longitude"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Current weather information.",
+            "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
@@ -57,27 +80,27 @@
             }
           },
           "400": {
-            "description": "Invalid request or business rule violation (custom application error).",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
                 }
               }
-            }
+            },
+            "description": "Bad Request"
           },
           "503": {
-            "description": "Weather data is unavailable.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
                 }
               }
-            }
+            },
+            "description": "Service Unavailable"
           },
           "422": {
-            "description": "FastAPI request validation error",
+            "description": "Validation Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -91,19 +114,18 @@
     },
     "/api/rainfall": {
       "get": {
-        "summary": "Get precipitation, history, and forecast",
-        "description": "Returns current precipitation, rainfall history and forecast, and accumulated rainfall for the requested location and period. Proposed providers: Open-Meteo forecast API and historical archive (https://archive-api.open-meteo.com/v1/archive). Label each record separately; validate startDate <= endDate.",
-        "operationId": "getRainfall",
+        "summary": "Get Rainfall",
+        "operationId": "get_rainfall_api_rainfall_get",
         "parameters": [
           {
             "name": "latitude",
             "in": "query",
             "required": true,
             "schema": {
+              "type": "number",
               "maximum": 90,
               "minimum": -90,
-              "type": "number",
-              "format": "double"
+              "title": "Latitude"
             }
           },
           {
@@ -111,48 +133,50 @@
             "in": "query",
             "required": true,
             "schema": {
+              "type": "number",
               "maximum": 180,
               "minimum": -180,
-              "type": "number",
-              "format": "double"
+              "title": "Longitude"
             }
           },
           {
             "name": "startDate",
             "in": "query",
-            "description": "Start of the requested rainfall history period.",
             "required": false,
             "schema": {
               "type": "string",
-              "format": "date"
+              "format": "date",
+              "nullable": true,
+              "title": "Startdate"
             }
           },
           {
             "name": "endDate",
             "in": "query",
-            "description": "End of the requested rainfall history period.",
             "required": false,
             "schema": {
               "type": "string",
-              "format": "date"
+              "format": "date",
+              "nullable": true,
+              "title": "Enddate"
             }
           },
           {
             "name": "forecastDays",
             "in": "query",
-            "description": "Number of forecast days to include.",
             "required": false,
             "schema": {
+              "type": "integer",
               "maximum": 14,
               "minimum": 1,
-              "type": "integer",
-              "default": 7
+              "default": 7,
+              "title": "Forecastdays"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Rainfall information for the selected coordinates.",
+            "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
@@ -162,27 +186,27 @@
             }
           },
           "400": {
-            "description": "Invalid request or business rule violation (custom application error).",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
                 }
               }
-            }
+            },
+            "description": "Bad Request"
           },
           "503": {
-            "description": "Rainfall data is unavailable.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
                 }
               }
-            }
+            },
+            "description": "Service Unavailable"
           },
           "422": {
-            "description": "FastAPI request validation error",
+            "description": "Validation Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -196,64 +220,70 @@
     },
     "/api/river-level": {
       "get": {
-        "summary": "Retrieve river gauge readings and water levels",
-        "description": "Returns current gauge readings and compares them with configured warning thresholds. Missing or unavailable readings are explicitly represented in the response. Proposed providers: Nepal DHM or India CWC depending on station geography; access and verified station thresholds must be configured. Return unavailable rather than fabricated readings.",
-        "operationId": "getRiverLevel",
+        "summary": "Get River Level",
+        "operationId": "get_river_level_api_river_level_get",
         "parameters": [
           {
             "name": "river",
             "in": "query",
-            "description": "River name used to filter readings.",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 120,
+              "nullable": true,
+              "title": "River"
             }
           },
           {
             "name": "location",
             "in": "query",
-            "description": "Location or gauge station used to filter readings.",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 120,
+              "nullable": true,
+              "title": "Location"
             }
           },
           {
             "name": "dhmStation",
             "in": "query",
-            "description": "Gauge station identifier.",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 80,
+              "nullable": true,
+              "title": "Dhmstation"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "River gauge readings, including unavailable readings.",
+            "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/RiverGaugeReading"
-                  }
+                  },
+                  "title": "Response Get River Level Api River Level Get"
                 }
               }
             }
           },
           "503": {
-            "description": "River gauge data is unavailable.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
                 }
               }
-            }
+            },
+            "description": "Service Unavailable"
           },
           "422": {
-            "description": "FastAPI request validation error",
+            "description": "Validation Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -267,9 +297,8 @@
     },
     "/api/predict": {
       "post": {
-        "summary": "Calculate a flood-risk prediction",
-        "description": "Accepts environmental and geographic data and returns a flood probability and risk category. The requested implementation uses a trained Random Forest model and saves prediction history; model availability and persistence must be confirmed by the service.",
-        "operationId": "createFloodPrediction",
+        "summary": "Predict",
+        "operationId": "predict_api_predict_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -282,7 +311,7 @@
         },
         "responses": {
           "200": {
-            "description": "Flood prediction calculated successfully.",
+            "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
@@ -292,7 +321,7 @@
             }
           },
           "400": {
-            "description": "Invalid request or business rule violation (custom application error).",
+            "description": "Bad Request",
             "content": {
               "application/json": {
                 "schema": {
@@ -302,7 +331,7 @@
             }
           },
           "503": {
-            "description": "Prediction model is unavailable.",
+            "description": "Service Unavailable",
             "content": {
               "application/json": {
                 "schema": {
@@ -312,281 +341,11 @@
             }
           },
           "422": {
-            "description": "FastAPI request validation error",
+            "description": "Validation Error",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/alerts": {
-      "get": {
-        "summary": "Retrieve alert history",
-        "description": "Returns stored alerts, including high-risk notifications.",
-        "operationId": "getAlerts",
-        "parameters": [
-          {
-            "name": "riskLevel",
-            "in": "query",
-            "description": "Filter alerts by risk category.",
-            "required": false,
-            "schema": {
-              "$ref": "#/components/schemas/FloodRiskLevel"
-            }
-          },
-          {
-            "name": "location",
-            "in": "query",
-            "description": "Filter alerts by location.",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "maximum": 500,
-              "minimum": 1,
-              "type": "integer",
-              "default": 100
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Alert history.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Alert"
-                  }
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Alert history is unavailable.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "FastAPI request validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "summary": "Generate and store an alert",
-        "description": "Creates an alert based on a flood-risk result. Implementations should avoid repeatedly creating duplicate alerts for the same event. Dashboard is the default channel; email/SMS use configured, authorized recipients only. Report actual delivery status; simulated predictions must not trigger real public warnings.",
-        "operationId": "createAlert",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AlertRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "A duplicate alert was detected and not created again.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Alert"
-                }
-              }
-            }
-          },
-          "201": {
-            "description": "Alert created and stored.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Alert"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request or business rule violation (custom application error).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid API key",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not authorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Alert service unavailable",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "FastAPI request validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "AlertApiKey": []
-          }
-        ]
-      }
-    },
-    "/api/locations": {
-      "get": {
-        "summary": "Search locations and retrieve map information",
-        "description": "Searches locations or retrieves a selected location with coordinates, descriptive information, and map marker data.",
-        "operationId": "searchLocations",
-        "parameters": [
-          {
-            "name": "query",
-            "in": "query",
-            "description": "Text to search for a location by name.",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "latitude",
-            "in": "query",
-            "description": "Latitude to identify a selected location.",
-            "required": false,
-            "schema": {
-              "maximum": 90,
-              "minimum": -90,
-              "type": "number",
-              "format": "double"
-            }
-          },
-          {
-            "name": "longitude",
-            "in": "query",
-            "description": "Longitude to identify a selected location.",
-            "required": false,
-            "schema": {
-              "maximum": 180,
-              "minimum": -180,
-              "type": "number",
-              "format": "double"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Matching locations or selected location information.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Location"
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request or business rule violation (custom application error).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "FastAPI request validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/health": {
-      "get": {
-        "summary": "Check service readiness",
-        "operationId": "getHealth",
-        "responses": {
-          "200": {
-            "description": "Service status",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Health"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Service not ready",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Health"
                 }
               }
             }
@@ -596,55 +355,60 @@
     },
     "/api/predictions": {
       "get": {
-        "summary": "Retrieve stored prediction history",
-        "operationId": "getPredictions",
+        "summary": "List Predictions",
+        "operationId": "list_predictions_api_predictions_get",
         "parameters": [
           {
             "name": "limit",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "integer",
-              "minimum": 1,
               "maximum": 500,
-              "default": 100
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
             }
           },
           {
             "name": "offset",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "integer",
               "minimum": 0,
-              "default": 0
+              "default": 0,
+              "title": "Offset"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Prediction history, newest first",
+            "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/Prediction"
-                  }
+                  },
+                  "title": "Response List Predictions Api Predictions Get"
                 }
               }
             }
           },
           "503": {
-            "description": "History unavailable",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
                 }
               }
-            }
+            },
+            "description": "Service Unavailable"
           },
           "422": {
-            "description": "FastAPI request validation error",
+            "description": "Validation Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -718,467 +482,431 @@
           }
         }
       }
+    },
+    "/api/alerts": {
+      "get": {
+        "summary": "List Alerts",
+        "operationId": "list_alerts_api_alerts_get",
+        "parameters": [
+          {
+            "name": "riskLevel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 2,
+              "minimum": 0,
+              "nullable": true,
+              "title": "Risklevel"
+            }
+          },
+          {
+            "name": "location",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "nullable": true,
+              "title": "Location"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Alert"
+                  },
+                  "title": "Response List Alerts Api Alerts Get"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create Alert",
+        "operationId": "create_alert_api_alerts_post",
+        "security": [
+          {
+            "AlertApiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlertRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Alert"
+                }
+              }
+            }
+          },
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Alert"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden alert",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/locations": {
+      "get": {
+        "summary": "Search Locations",
+        "operationId": "search_locations_api_locations_get",
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100,
+              "nullable": true,
+              "title": "Query"
+            }
+          },
+          {
+            "name": "latitude",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "maximum": 90,
+              "minimum": -90,
+              "nullable": true,
+              "title": "Latitude"
+            }
+          },
+          {
+            "name": "longitude",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "maximum": 180,
+              "minimum": -180,
+              "nullable": true,
+              "title": "Longitude"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Location"
+                  },
+                  "title": "Response Search Locations Api Locations Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/model-status": {
+      "get": {
+        "summary": "Model Status",
+        "operationId": "model_status_api_model_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/model/predict": {
+      "post": {
+        "summary": "Predict With Trained Model",
+        "operationId": "predict_with_trained_model_api_model_predict_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DatasetPredictionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetPredictionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "summary": "Root",
+        "operationId": "root__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
-      "Weather": {
-        "required": [
-          "latitude",
-          "longitude",
-          "observedAt",
-          "provenance"
-        ],
-        "type": "object",
+      "Alert": {
         "properties": {
-          "latitude": {
-            "type": "number",
-            "format": "double"
-          },
-          "longitude": {
-            "type": "number",
-            "format": "double"
-          },
-          "location": {
+          "alertId": {
             "type": "string",
-            "nullable": true
+            "title": "Alertid"
           },
-          "observedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "temperatureC": {
-            "type": "number",
-            "description": "Current temperature in degrees Celsius.",
-            "format": "double",
-            "nullable": true
-          },
-          "temperatureMeanC": {
-            "type": "number",
-            "description": "Mean temperature in degrees Celsius.",
-            "format": "double",
-            "nullable": true
-          },
-          "dewPointMeanC": {
-            "type": "number",
-            "description": "Mean dew point in degrees Celsius.",
-            "format": "double",
-            "nullable": true
-          },
-          "relativeHumidityMeanPct": {
-            "maximum": 100,
-            "minimum": 0,
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "windSpeedMaxKmh": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "windGustsMaxKmh": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "windDirectionDominantDeg": {
-            "maximum": 360,
-            "minimum": 0,
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "conditions": {
-            "type": "string",
-            "description": "Summary of current weather conditions.",
-            "nullable": true
-          },
-          "provenance": {
-            "$ref": "#/components/schemas/DataProvenance"
-          }
-        },
-        "description": "Current weather information for a set of coordinates."
-      },
-      "Rainfall": {
-        "type": "object",
-        "properties": {
-          "latitude": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "longitude": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "currentPrecipitationMm": {
-            "type": "number",
-            "description": "Current precipitation amount in millimeters.",
-            "format": "double",
-            "minimum": 0,
-            "nullable": true
-          },
-          "accumulatedRainfallMm": {
-            "type": "number",
-            "description": "Accumulated rainfall over the requested period.",
-            "format": "double",
-            "minimum": 0,
-            "nullable": true
-          },
-          "history": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RainfallRecord"
-            }
-          },
-          "forecast": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RainfallRecord"
-            }
-          },
-          "provenance": {
-            "$ref": "#/components/schemas/DataProvenance"
-          }
-        },
-        "description": "Current, historical, forecast, and accumulated rainfall data.",
-        "required": [
-          "provenance"
-        ]
-      },
-      "RainfallRecord": {
-        "type": "object",
-        "properties": {
-          "date": {
-            "type": "string",
-            "format": "date",
-            "nullable": true
-          },
-          "precipitationMm": {
-            "type": "number",
-            "format": "double",
-            "minimum": 0,
-            "nullable": true
-          },
-          "rainMm": {
-            "type": "number",
-            "format": "double",
-            "minimum": 0,
-            "nullable": true
-          },
-          "provenance": {
-            "$ref": "#/components/schemas/DataProvenance"
-          }
-        },
-        "required": [
-          "provenance"
-        ]
-      },
-      "RiverGaugeReading": {
-        "required": [
-          "available",
-          "provenance",
-          "thresholdStatus"
-        ],
-        "type": "object",
-        "properties": {
-          "river": {
-            "type": "string",
-            "nullable": true
-          },
-          "basin": {
-            "type": "string",
-            "nullable": true
-          },
-          "location": {
-            "type": "string",
-            "nullable": true
-          },
-          "dhmStation": {
-            "type": "string",
-            "nullable": true
-          },
-          "latitude": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "longitude": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "observedAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "available": {
-            "type": "boolean",
-            "description": "False when a current gauge reading is unavailable."
-          },
-          "unavailableReason": {
-            "type": "string",
-            "nullable": true
-          },
-          "waterLevelM": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "riverDischargeM3s": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "warningThresholdM": {
-            "type": "number",
-            "description": "Verified warning threshold, when available.",
-            "format": "double",
-            "nullable": true
-          },
-          "thresholdStatus": {
-            "type": "string",
-            "enum": [
-              "below",
-              "reached",
-              "exceeded",
-              "unavailable"
-            ]
-          },
-          "provenance": {
-            "$ref": "#/components/schemas/DataProvenance"
-          }
-        }
-      },
-      "PredictionRequest": {
-        "required": [
-          "date",
-          "latitude",
-          "longitude",
-          "precipitationMm",
-          "provenance",
-          "rainMm",
-          "relativeHumidityMeanPct",
-          "riverDischargeM3s",
-          "soilMoisture0To100cmM3m3",
-          "temperatureMeanC"
-        ],
-        "type": "object",
-        "properties": {
-          "date": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "location": {
-            "type": "string",
-            "nullable": true
-          },
-          "river": {
-            "type": "string",
-            "nullable": true
-          },
-          "basin": {
-            "type": "string",
-            "nullable": true
-          },
-          "dhmStation": {
-            "type": "string",
-            "nullable": true
-          },
-          "latitude": {
-            "maximum": 90,
-            "minimum": -90,
-            "type": "number",
-            "format": "double"
-          },
-          "longitude": {
-            "maximum": 180,
-            "minimum": -180,
-            "type": "number",
-            "format": "double"
-          },
-          "elevationM": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "precipitationMm": {
-            "type": "number",
-            "format": "double",
-            "minimum": 0
-          },
-          "soilMoisture0To100cmM3m3": {
-            "maximum": 1,
-            "minimum": 0,
-            "type": "number",
-            "format": "double"
-          },
-          "rainMm": {
-            "type": "number",
-            "format": "double",
-            "minimum": 0
-          },
-          "temperatureMeanC": {
-            "type": "number",
-            "format": "double"
-          },
-          "dewPointMeanC": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "precipitationHours": {
-            "maximum": 24,
-            "minimum": 0,
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "relativeHumidityMeanPct": {
-            "maximum": 100,
-            "minimum": 0,
-            "type": "number",
-            "format": "double"
-          },
-          "windSpeedMaxKmh": {
-            "type": "number",
-            "format": "double",
-            "nullable": true,
-            "minimum": 0
-          },
-          "windGustsMaxKmh": {
-            "type": "number",
-            "format": "double",
-            "nullable": true,
-            "minimum": 0
-          },
-          "windDirectionDominantDeg": {
-            "maximum": 360,
-            "minimum": 0,
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "riverDischargeM3s": {
-            "type": "number",
-            "format": "double",
-            "minimum": 0
-          },
-          "provenance": {
-            "$ref": "#/components/schemas/DataProvenance"
-          }
-        },
-        "description": "Environmental observations used to calculate flood risk. Proposed minimum development inputs; reconcile with the actual trained model feature list before deployment. Reject missing model-required features with 422; never silently substitute zero. The deployed Random Forest also requires rainMm, riverDischargeM3s, and soilMoisture0To100cmM3m3 because those are its artifact feature columns; precipitationMm remains a separate source measurement and is never substituted for rainMm. The three-class Flood_Risk_Level classifier and binary Flood_Outcome classifier were fit from provisional source labels."
-      },
-      "Prediction": {
-        "required": [
-          "createdAt",
-          "floodOutcome",
-          "floodProbability",
-          "floodRiskLevel",
-          "predictionId",
-          "provenance"
-        ],
-        "type": "object",
-        "properties": {
-          "predictionId": {
-            "type": "string"
-          },
-          "location": {
-            "type": "string",
-            "nullable": true
-          },
-          "latitude": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "longitude": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "floodProbability": {
-            "maximum": 1,
-            "minimum": 0,
-            "type": "number",
-            "format": "double"
-          },
-          "floodRiskLevel": {
-            "$ref": "#/components/schemas/FloodRiskLevel"
-          },
-          "floodOutcome": {
-            "type": "integer",
-            "description": "0 = No Flood; 1 = Flood.",
-            "enum": [
-              0,
-              1
-            ]
-          },
-          "model": {
-            "type": "string",
-            "example": "Random Forest",
-            "nullable": true
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "provenance": {
-            "$ref": "#/components/schemas/DataProvenance"
-          }
-        }
-      },
-      "FloodRiskLevel": {
-        "type": "integer",
-        "description": "0 = Low, 1 = Medium, 2 = High. Classification must use validated labels or thresholds.",
-        "enum": [
-          0,
-          1,
-          2
-        ]
-      },
-      "AlertRequest": {
-        "required": [
-          "location",
-          "riskLevel"
-        ],
-        "type": "object",
-        "properties": {
           "predictionId": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "title": "Predictionid"
           },
           "riskLevel": {
             "$ref": "#/components/schemas/FloodRiskLevel"
           },
           "location": {
-            "type": "string"
+            "type": "string",
+            "title": "Location"
           },
           "latitude": {
             "type": "number",
-            "format": "double",
-            "nullable": true
+            "nullable": true,
+            "title": "Latitude"
           },
           "longitude": {
             "type": "number",
-            "format": "double",
-            "nullable": true
+            "nullable": true,
+            "title": "Longitude"
           },
           "message": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "title": "Message"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          },
+          "duplicate": {
+            "type": "boolean",
+            "title": "Duplicate",
+            "default": false
+          },
+          "deliveries": {
+            "items": {
+              "$ref": "#/components/schemas/NotificationDelivery"
+            },
+            "type": "array",
+            "title": "Deliveries"
+          }
+        },
+        "type": "object",
+        "required": [
+          "alertId",
+          "riskLevel",
+          "location",
+          "createdAt",
+          "deliveries"
+        ],
+        "title": "Alert"
+      },
+      "AlertRequest": {
+        "properties": {
+          "predictionId": {
+            "type": "string",
+            "nullable": true,
+            "title": "Predictionid"
+          },
+          "riskLevel": {
+            "$ref": "#/components/schemas/FloodRiskLevel"
+          },
+          "location": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Location"
+          },
+          "latitude": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "nullable": true,
+            "title": "Latitude"
+          },
+          "longitude": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "nullable": true,
+            "title": "Longitude"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true,
+            "title": "Message"
           },
           "deduplicationKey": {
             "type": "string",
-            "description": "Optional key for detecting duplicate alerts.",
-            "nullable": true
+            "nullable": true,
+            "title": "Deduplicationkey"
           },
           "channels": {
-            "type": "array",
             "items": {
               "type": "string",
               "enum": [
@@ -1187,299 +915,120 @@
                 "sms"
               ]
             },
+            "type": "array",
             "minItems": 1,
             "uniqueItems": true,
+            "title": "Channels",
             "default": [
               "dashboard"
             ]
           }
-        }
-      },
-      "Alert": {
+        },
+        "type": "object",
         "required": [
-          "alertId",
-          "createdAt",
-          "location",
           "riskLevel",
-          "deliveries"
+          "location"
         ],
-        "type": "object",
-        "properties": {
-          "alertId": {
-            "type": "string"
-          },
-          "predictionId": {
-            "type": "string",
-            "nullable": true
-          },
-          "riskLevel": {
-            "$ref": "#/components/schemas/FloodRiskLevel"
-          },
-          "location": {
-            "type": "string"
-          },
-          "latitude": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "longitude": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "message": {
-            "type": "string",
-            "nullable": true
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "duplicate": {
-            "type": "boolean",
-            "default": false
-          },
-          "deliveries": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/NotificationDelivery"
-            }
-          }
-        }
+        "title": "AlertRequest"
       },
-      "Location": {
-        "required": [
-          "latitude",
-          "longitude"
-        ],
-        "type": "object",
+      "ChartHistory": {
         "properties": {
           "locationId": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "title": "Locationid"
           },
-          "name": {
-            "type": "string",
-            "nullable": true
+          "rainfall": {
+            "items": {
+              "$ref": "#/components/schemas/ChartRainfallPoint"
+            },
+            "type": "array",
+            "title": "Rainfall"
           },
-          "river": {
-            "type": "string",
-            "nullable": true
+          "riverLevels": {
+            "items": {
+              "$ref": "#/components/schemas/ChartRiverPoint"
+            },
+            "type": "array",
+            "title": "Riverlevels"
           },
-          "basin": {
-            "type": "string",
-            "nullable": true
-          },
-          "dhmStation": {
-            "type": "string",
-            "nullable": true
-          },
-          "latitude": {
-            "maximum": 90,
-            "minimum": -90,
-            "type": "number",
-            "format": "double"
-          },
-          "longitude": {
-            "maximum": 180,
-            "minimum": -180,
-            "type": "number",
-            "format": "double"
-          },
-          "elevationM": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "information": {
-            "type": "string",
-            "nullable": true
-          },
-          "marker": {
-            "$ref": "#/components/schemas/MapMarker",
-            "nullable": true
+          "predictions": {
+            "items": {
+              "$ref": "#/components/schemas/ChartPredictionPoint"
+            },
+            "type": "array",
+            "title": "Predictions"
           }
-        }
-      },
-      "MapMarker": {
+        },
         "type": "object",
-        "properties": {
-          "latitude": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "longitude": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "label": {
-            "type": "string",
-            "nullable": true
-          },
-          "category": {
-            "type": "string",
-            "enum": [
-              "location",
-              "river-gauge",
-              "alert"
-            ],
-            "nullable": true
-          }
-        }
-      },
-      "Error": {
         "required": [
-          "message"
+          "rainfall",
+          "riverLevels",
+          "predictions"
         ],
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string",
-            "nullable": true
-          },
-          "message": {
-            "type": "string"
-          },
-          "details": {
-            "type": "object",
-            "additionalProperties": true
-          }
-        }
+        "title": "ChartHistory"
       },
-      "DataProvenance": {
-        "type": "object",
+      "ChartPredictionPoint": {
         "properties": {
-          "dataSource": {
-            "type": "string"
-          },
-          "dataType": {
+          "predictionId": {
             "type": "string",
+            "title": "Predictionid"
+          },
+          "locationId": {
+            "type": "string",
+            "title": "Locationid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          },
+          "floodProbability": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Floodprobability"
+          },
+          "floodRiskLevel": {
+            "$ref": "#/components/schemas/FloodRiskLevel"
+          },
+          "predictedOutcome": {
+            "type": "integer",
             "enum": [
-              "live",
-              "historical",
-              "forecast",
-              "simulated",
-              "unavailable",
-              "mixed"
-            ]
+              0,
+              1
+            ],
+            "title": "Predictedoutcome"
           },
-          "isSimulated": {
-            "type": "boolean"
-          },
-          "retrievedAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "dataSource",
-          "dataType",
-          "isSimulated",
-          "retrievedAt"
-        ]
-      },
-      "Health": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "type": "string",
+          "actualOutcome": {
+            "type": "integer",
             "enum": [
-              "ok",
-              "degraded"
-            ]
+              0,
+              1
+            ],
+            "nullable": true,
+            "title": "Actualoutcome"
           },
-          "modelReady": {
-            "type": "boolean"
-          },
-          "databaseReady": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "status",
-          "modelReady",
-          "databaseReady"
-        ]
-      },
-      "NotificationDelivery": {
-        "type": "object",
-        "properties": {
-          "channel": {
+          "model": {
             "type": "string",
-            "enum": [
-              "dashboard",
-              "email",
-              "sms"
-            ]
+            "title": "Model"
           },
-          "status": {
-            "type": "string",
-            "enum": [
-              "pending",
-              "sent",
-              "failed",
-              "not_configured"
-            ]
-          },
-          "detail": {
-            "type": "string",
-            "nullable": true
+          "provenance": {
+            "$ref": "#/components/schemas/DataProvenance"
           }
         },
-        "required": [
-          "channel",
-          "status"
-        ]
-      },
-      "ValidationError": {
         "type": "object",
-        "properties": {
-          "loc": {
-            "type": "array",
-            "items": {
-              "oneOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "integer"
-                }
-              ]
-            }
-          },
-          "msg": {
-            "type": "string"
-          },
-          "type": {
-            "type": "string"
-          },
-          "input": {},
-          "ctx": {
-            "type": "object"
-          }
-        },
         "required": [
-          "loc",
-          "msg",
-          "type"
-        ]
-      },
-      "HTTPValidationError": {
-        "type": "object",
-        "properties": {
-          "detail": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ValidationError"
-            }
-          }
-        },
-        "required": [
-          "detail"
-        ]
+          "predictionId",
+          "locationId",
+          "createdAt",
+          "floodProbability",
+          "floodRiskLevel",
+          "predictedOutcome",
+          "model",
+          "provenance"
+        ],
+        "title": "ChartPredictionPoint"
       },
       "ChartRainfallPoint": {
         "properties": {
@@ -1566,20 +1115,381 @@
         ],
         "title": "ChartRiverPoint"
       },
-      "ChartPredictionPoint": {
+      "DataProvenance": {
+        "properties": {
+          "dataSource": {
+            "type": "string",
+            "title": "Datasource"
+          },
+          "dataType": {
+            "type": "string",
+            "enum": [
+              "live",
+              "historical",
+              "forecast",
+              "simulated",
+              "unavailable",
+              "mixed"
+            ],
+            "title": "Datatype"
+          },
+          "isSimulated": {
+            "type": "boolean",
+            "title": "Issimulated"
+          },
+          "retrievedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Retrievedat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dataSource",
+          "dataType",
+          "isSimulated",
+          "retrievedAt"
+        ],
+        "title": "DataProvenance"
+      },
+      "DatasetPredictionRequest": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "location": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Location"
+          },
+          "rain_mm": {
+            "type": "number",
+            "maximum": 2000.0,
+            "minimum": 0.0,
+            "title": "Rain Mm"
+          },
+          "temperature_mean_c": {
+            "type": "number",
+            "maximum": 60.0,
+            "minimum": -60.0,
+            "title": "Temperature Mean C"
+          },
+          "relative_humidity_mean_pct": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Relative Humidity Mean Pct"
+          },
+          "river_discharge_m3s": {
+            "type": "number",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "River Discharge M3S"
+          },
+          "soil_moisture_0_100cm_m3m3": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Soil Moisture 0 100Cm M3M3"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "date",
+          "location",
+          "rain_mm",
+          "temperature_mean_c",
+          "relative_humidity_mean_pct",
+          "river_discharge_m3s",
+          "soil_moisture_0_100cm_m3m3"
+        ],
+        "title": "DatasetPredictionRequest",
+        "description": "One row using the exact measurements accepted by the trained model."
+      },
+      "DatasetPredictionResponse": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "location": {
+            "type": "string",
+            "title": "Location"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "Low Risk",
+              "Moderate Risk",
+              "High Risk"
+            ],
+            "title": "Category"
+          },
+          "category_range": {
+            "type": "string",
+            "title": "Category Range"
+          },
+          "probability": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Probability"
+          },
+          "probability_percent": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Probability Percent"
+          },
+          "data_kind": {
+            "type": "string",
+            "title": "Data Kind"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "location",
+          "category",
+          "category_range",
+          "probability",
+          "probability_percent",
+          "data_kind",
+          "model",
+          "disclaimer"
+        ],
+        "title": "DatasetPredictionResponse"
+      },
+      "Error": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "nullable": true,
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "details": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Details"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "Error"
+      },
+      "FloodRiskLevel": {
+        "type": "integer",
+        "enum": [
+          0,
+          1,
+          2
+        ],
+        "title": "FloodRiskLevel"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError",
+        "required": [
+          "detail"
+        ]
+      },
+      "Health": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded"
+            ],
+            "title": "Status"
+          },
+          "modelReady": {
+            "type": "boolean",
+            "title": "Modelready"
+          },
+          "databaseReady": {
+            "type": "boolean",
+            "title": "Databaseready"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "modelReady",
+          "databaseReady"
+        ],
+        "title": "Health"
+      },
+      "Location": {
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "nullable": true,
+            "title": "Locationid"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "title": "Name"
+          },
+          "river": {
+            "type": "string",
+            "nullable": true,
+            "title": "River"
+          },
+          "basin": {
+            "type": "string",
+            "nullable": true,
+            "title": "Basin"
+          },
+          "dhmStation": {
+            "type": "string",
+            "nullable": true,
+            "title": "Dhmstation"
+          },
+          "latitude": {
+            "type": "number",
+            "title": "Latitude"
+          },
+          "longitude": {
+            "type": "number",
+            "title": "Longitude"
+          },
+          "elevationM": {
+            "type": "number",
+            "nullable": true,
+            "title": "Elevationm"
+          },
+          "information": {
+            "type": "string",
+            "nullable": true,
+            "title": "Information"
+          },
+          "marker": {
+            "$ref": "#/components/schemas/MapMarker",
+            "nullable": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "title": "Location"
+      },
+      "MapMarker": {
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "nullable": true,
+            "title": "Latitude"
+          },
+          "longitude": {
+            "type": "number",
+            "nullable": true,
+            "title": "Longitude"
+          },
+          "label": {
+            "type": "string",
+            "nullable": true,
+            "title": "Label"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "location",
+              "river-gauge",
+              "alert"
+            ],
+            "nullable": true,
+            "title": "Category"
+          }
+        },
+        "type": "object",
+        "title": "MapMarker"
+      },
+      "NotificationDelivery": {
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": [
+              "dashboard",
+              "email",
+              "sms"
+            ],
+            "title": "Channel"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "sent",
+              "failed",
+              "not_configured"
+            ],
+            "title": "Status"
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true,
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "channel",
+          "status"
+        ],
+        "title": "NotificationDelivery"
+      },
+      "Prediction": {
         "properties": {
           "predictionId": {
             "type": "string",
             "title": "Predictionid"
           },
-          "locationId": {
+          "location": {
             "type": "string",
-            "title": "Locationid"
+            "nullable": true,
+            "title": "Location"
           },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Createdat"
+          "latitude": {
+            "type": "number",
+            "nullable": true,
+            "title": "Latitude"
+          },
+          "longitude": {
+            "type": "number",
+            "nullable": true,
+            "title": "Longitude"
           },
           "floodProbability": {
             "type": "number",
@@ -1590,26 +1500,54 @@
           "floodRiskLevel": {
             "$ref": "#/components/schemas/FloodRiskLevel"
           },
-          "predictedOutcome": {
+          "floodOutcome": {
             "type": "integer",
             "enum": [
               0,
               1
             ],
-            "title": "Predictedoutcome"
-          },
-          "actualOutcome": {
-            "type": "integer",
-            "enum": [
-              0,
-              1
-            ],
-            "nullable": true,
-            "title": "Actualoutcome"
+            "title": "Floodoutcome"
           },
           "model": {
             "type": "string",
+            "nullable": true,
             "title": "Model"
+          },
+          "modelVersion": {
+            "type": "string",
+            "nullable": true,
+            "title": "Modelversion"
+          },
+          "riskProbabilities": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "nullable": true,
+            "title": "Riskprobabilities"
+          },
+          "inputFeatures": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "nullable": true,
+            "title": "Inputfeatures"
+          },
+          "warning": {
+            "type": "string",
+            "nullable": true,
+            "title": "Warning"
+          },
+          "consistencyWarning": {
+            "type": "string",
+            "nullable": true,
+            "title": "Consistencywarning"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
           },
           "provenance": {
             "$ref": "#/components/schemas/DataProvenance"
@@ -1618,60 +1556,424 @@
         "type": "object",
         "required": [
           "predictionId",
-          "locationId",
-          "createdAt",
           "floodProbability",
           "floodRiskLevel",
-          "predictedOutcome",
-          "model",
+          "floodOutcome",
+          "createdAt",
           "provenance"
         ],
-        "title": "ChartPredictionPoint"
+        "title": "Prediction"
       },
-      "ChartHistory": {
+      "PredictionRequest": {
         "properties": {
-          "locationId": {
+          "date": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Date"
+          },
+          "location": {
             "type": "string",
             "nullable": true,
-            "title": "Locationid"
+            "title": "Location"
           },
-          "rainfall": {
-            "items": {
-              "$ref": "#/components/schemas/ChartRainfallPoint"
-            },
-            "type": "array",
-            "title": "Rainfall"
+          "river": {
+            "type": "string",
+            "nullable": true,
+            "title": "River"
           },
-          "riverLevels": {
-            "items": {
-              "$ref": "#/components/schemas/ChartRiverPoint"
-            },
-            "type": "array",
-            "title": "Riverlevels"
+          "basin": {
+            "type": "string",
+            "nullable": true,
+            "title": "Basin"
           },
-          "predictions": {
-            "items": {
-              "$ref": "#/components/schemas/ChartPredictionPoint"
-            },
-            "type": "array",
-            "title": "Predictions"
+          "dhmStation": {
+            "type": "string",
+            "nullable": true,
+            "title": "Dhmstation"
+          },
+          "latitude": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Latitude"
+          },
+          "longitude": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Longitude"
+          },
+          "elevationM": {
+            "type": "number",
+            "nullable": true,
+            "title": "Elevationm"
+          },
+          "precipitationMm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Precipitationmm"
+          },
+          "soilMoisture0To100cmM3m3": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Soilmoisture0To100Cmm3M3"
+          },
+          "rainMm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Rainmm"
+          },
+          "temperatureMeanC": {
+            "type": "number",
+            "title": "Temperaturemeanc"
+          },
+          "dewPointMeanC": {
+            "type": "number",
+            "nullable": true,
+            "title": "Dewpointmeanc"
+          },
+          "precipitationHours": {
+            "type": "number",
+            "maximum": 24.0,
+            "minimum": 0.0,
+            "nullable": true,
+            "title": "Precipitationhours"
+          },
+          "relativeHumidityMeanPct": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Relativehumiditymeanpct"
+          },
+          "windSpeedMaxKmh": {
+            "type": "number",
+            "minimum": 0.0,
+            "nullable": true,
+            "title": "Windspeedmaxkmh"
+          },
+          "windGustsMaxKmh": {
+            "type": "number",
+            "minimum": 0.0,
+            "nullable": true,
+            "title": "Windgustsmaxkmh"
+          },
+          "windDirectionDominantDeg": {
+            "type": "number",
+            "maximum": 360.0,
+            "minimum": 0.0,
+            "nullable": true,
+            "title": "Winddirectiondominantdeg"
+          },
+          "riverDischargeM3s": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Riverdischargem3S"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/DataProvenance"
           }
         },
         "type": "object",
         "required": [
-          "rainfall",
-          "riverLevels",
-          "predictions"
+          "date",
+          "latitude",
+          "longitude",
+          "precipitationMm",
+          "soilMoisture0To100cmM3m3",
+          "rainMm",
+          "temperatureMeanC",
+          "relativeHumidityMeanPct",
+          "riverDischargeM3s",
+          "provenance"
         ],
-        "title": "ChartHistory"
+        "title": "PredictionRequest"
+      },
+      "Rainfall": {
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "nullable": true,
+            "title": "Latitude"
+          },
+          "longitude": {
+            "type": "number",
+            "nullable": true,
+            "title": "Longitude"
+          },
+          "currentPrecipitationMm": {
+            "type": "number",
+            "minimum": 0.0,
+            "nullable": true,
+            "title": "Currentprecipitationmm"
+          },
+          "accumulatedRainfallMm": {
+            "type": "number",
+            "minimum": 0.0,
+            "nullable": true,
+            "title": "Accumulatedrainfallmm"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/RainfallRecord"
+            },
+            "type": "array",
+            "title": "History"
+          },
+          "forecast": {
+            "items": {
+              "$ref": "#/components/schemas/RainfallRecord"
+            },
+            "type": "array",
+            "title": "Forecast"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/DataProvenance"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provenance"
+        ],
+        "title": "Rainfall"
+      },
+      "RainfallRecord": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "title": "Date"
+          },
+          "precipitationMm": {
+            "type": "number",
+            "minimum": 0.0,
+            "nullable": true,
+            "title": "Precipitationmm"
+          },
+          "rainMm": {
+            "type": "number",
+            "minimum": 0.0,
+            "nullable": true,
+            "title": "Rainmm"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/DataProvenance"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provenance"
+        ],
+        "title": "RainfallRecord"
+      },
+      "RiverGaugeReading": {
+        "properties": {
+          "river": {
+            "type": "string",
+            "nullable": true,
+            "title": "River"
+          },
+          "basin": {
+            "type": "string",
+            "nullable": true,
+            "title": "Basin"
+          },
+          "location": {
+            "type": "string",
+            "nullable": true,
+            "title": "Location"
+          },
+          "dhmStation": {
+            "type": "string",
+            "nullable": true,
+            "title": "Dhmstation"
+          },
+          "latitude": {
+            "type": "number",
+            "nullable": true,
+            "title": "Latitude"
+          },
+          "longitude": {
+            "type": "number",
+            "nullable": true,
+            "title": "Longitude"
+          },
+          "observedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "title": "Observedat"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "unavailableReason": {
+            "type": "string",
+            "nullable": true,
+            "title": "Unavailablereason"
+          },
+          "waterLevelM": {
+            "type": "number",
+            "nullable": true,
+            "title": "Waterlevelm"
+          },
+          "riverDischargeM3s": {
+            "type": "number",
+            "nullable": true,
+            "title": "Riverdischargem3S"
+          },
+          "warningThresholdM": {
+            "type": "number",
+            "nullable": true,
+            "title": "Warningthresholdm"
+          },
+          "thresholdStatus": {
+            "type": "string",
+            "enum": [
+              "below",
+              "reached",
+              "exceeded",
+              "unavailable"
+            ],
+            "title": "Thresholdstatus"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/DataProvenance"
+          }
+        },
+        "type": "object",
+        "required": [
+          "available",
+          "thresholdStatus",
+          "provenance"
+        ],
+        "title": "RiverGaugeReading"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "Weather": {
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "title": "Latitude"
+          },
+          "longitude": {
+            "type": "number",
+            "title": "Longitude"
+          },
+          "location": {
+            "type": "string",
+            "nullable": true,
+            "title": "Location"
+          },
+          "observedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observedat"
+          },
+          "temperatureC": {
+            "type": "number",
+            "nullable": true,
+            "title": "Temperaturec"
+          },
+          "temperatureMeanC": {
+            "type": "number",
+            "nullable": true,
+            "title": "Temperaturemeanc"
+          },
+          "dewPointMeanC": {
+            "type": "number",
+            "nullable": true,
+            "title": "Dewpointmeanc"
+          },
+          "relativeHumidityMeanPct": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "nullable": true,
+            "title": "Relativehumiditymeanpct"
+          },
+          "windSpeedMaxKmh": {
+            "type": "number",
+            "nullable": true,
+            "title": "Windspeedmaxkmh"
+          },
+          "windGustsMaxKmh": {
+            "type": "number",
+            "nullable": true,
+            "title": "Windgustsmaxkmh"
+          },
+          "windDirectionDominantDeg": {
+            "type": "number",
+            "maximum": 360.0,
+            "minimum": 0.0,
+            "nullable": true,
+            "title": "Winddirectiondominantdeg"
+          },
+          "conditions": {
+            "type": "string",
+            "nullable": true,
+            "title": "Conditions"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/DataProvenance"
+          }
+        },
+        "type": "object",
+        "required": [
+          "latitude",
+          "longitude",
+          "observedAt",
+          "provenance"
+        ],
+        "title": "Weather"
       }
     },
     "securitySchemes": {
       "AlertApiKey": {
         "type": "apiKey",
         "in": "header",
-        "name": "X-API-Key",
-        "description": "Server-side secret for authorized alert creation; never embed in public React code."
+        "name": "X-API-Key"
       }
     }
   }

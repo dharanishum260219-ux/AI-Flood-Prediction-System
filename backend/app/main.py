@@ -10,9 +10,9 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Literal
 
-import joblib
 import numpy as np
 import pandas as pd
+from xgboost import XGBClassifier
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -33,11 +33,17 @@ from ..api.alerts import router as alerts_router
 from ..api.locations import router as locations_router
 from ..database.connection import initialize_database
 from ..services.history_service import save_prediction
-from ..train_model import FEATURES, TARGET
+FEATURES = [
+    "rain_mm", "temperature_mean_c", "relative_humidity_mean_pct",
+    "river_discharge_m3s", "soil_moisture_0_100cm_m3m3",
+]
+TARGET = "Flood_Outcome"
 from ..schemas.api import Error
 
-MODEL_PATH = ROOT / "backend" / "models" / "flood_random_forest.joblib"
-RISK_MODEL_PATH = ROOT / "backend" / "models" / "flood_risk_level_random_forest.joblib"
+MODEL_DIR = ROOT / "backend" / "models"
+MODEL_PATH = MODEL_DIR / "xgboost_flood_binary.json"
+RISK_MODEL_PATH = MODEL_DIR / "xgboost_flood_risk.json"
+MODEL_METADATA_PATH = MODEL_DIR / "model_metadata.json"
 LOGGER = logging.getLogger(__name__)
 RISK_DISCLAIMER = (
     "Demonstration only. The model uses provisional labels and same-day measurements; "
@@ -71,32 +77,33 @@ class DatasetPredictionResponse(BaseModel):
     disclaimer: str
 
 
-def _load_model_artifact() -> dict[str, Any]:
-    if not MODEL_PATH.is_file():
-        raise FileNotFoundError(f"Trained Random Forest artifact not found: {MODEL_PATH}")
-    artifact = joblib.load(MODEL_PATH)
-    if not isinstance(artifact, dict) or "model" not in artifact or "features" not in artifact:
-        raise ValueError("Trained model artifact has an invalid format.")
-    if artifact["features"] != FEATURES or artifact.get("target") != TARGET:
-        raise ValueError("Trained model feature or target metadata does not match this API.")
-    model = artifact["model"]
-    if not callable(getattr(model, "predict_proba", None)):
-        raise ValueError("Trained model does not provide probability predictions.")
-    if 1 not in list(getattr(model, "classes_", [])):
-        raise ValueError("Trained model does not include positive class 1.")
-    return artifact
-
-
-def _load_risk_model_artifact() -> dict[str, Any]:
-    if not RISK_MODEL_PATH.is_file():
-        raise FileNotFoundError(f"Three-class risk model artifact not found: {RISK_MODEL_PATH}")
-    artifact = joblib.load(RISK_MODEL_PATH)
-    if not isinstance(artifact, dict) or artifact.get("features") != FEATURES or artifact.get("target") != "Flood_Risk_Level":
-        raise ValueError("Three-class risk model feature or target metadata does not match this API.")
-    model = artifact.get("model")
-    if not callable(getattr(model, "predict_proba", None)) or list(getattr(model, "classes_", [])) != [0, 1, 2]:
-        raise ValueError("Three-class risk model must provide probabilities for labels 0, 1, and 2.")
-    return artifact
+def _load_model_artifacts() -> tuple[dict[str, Any], dict[str, Any]]:
+    if not MODEL_METADATA_PATH.is_file():
+        raise FileNotFoundError(f"XGBoost model metadata is missing: {MODEL_METADATA_PATH}")
+    import json
+    metadata = json.loads(MODEL_METADATA_PATH.read_text(encoding="utf-8"))
+    features = metadata.get("feature_order")
+    if features != FEATURES or metadata.get("model_name") != "XGBoost":
+        raise ValueError("XGBoost feature order or model metadata does not match this API.")
+    artifacts = []
+    for key, path, target, classes in (
+        ("binary", MODEL_PATH, TARGET, [0, 1]),
+        ("risk", RISK_MODEL_PATH, "Flood_Risk_Level", [0, 1, 2]),
+    ):
+        if not path.is_file():
+            raise FileNotFoundError(f"XGBoost artifact for {target} is missing: {path}")
+        model = XGBClassifier()
+        model.load_model(path)
+        model_features = list(model.get_booster().feature_names or [])
+        if model_features and model_features != features:
+            raise ValueError(f"XGBoost feature order for {target} does not match metadata.")
+        if not callable(getattr(model, "predict_proba", None)) or list(model.classes_) != classes:
+            raise ValueError(f"XGBoost {target} model has invalid probability classes.")
+        details = metadata["models"][key]
+        artifacts.append({"model": model, "features": features, "target": target,
+                          "classes": classes, "decision_threshold": details.get("decision_threshold", 0.5),
+                          "model_version": metadata.get("model_version"), "metadata": metadata})
+    return artifacts[0], artifacts[1]
 
 
 @asynccontextmanager
@@ -110,29 +117,23 @@ async def lifespan(app: FastAPI):
     app.state.risk_model = None
     app.state.risk_model_load_error = None
     try:
-        app.state.flood_model = _load_model_artifact()
-        LOGGER.info("Loaded trained flood model from %s", MODEL_PATH)
+        app.state.flood_model, app.state.risk_model = _load_model_artifacts()
+        LOGGER.info("Loaded XGBoost flood and risk models from %s", MODEL_DIR)
     except (FileNotFoundError, ValueError) as exc:
         app.state.model_load_error = str(exc)
-        LOGGER.warning("Trained flood model unavailable: %s", exc)
+        app.state.risk_model_load_error = str(exc)
+        LOGGER.warning("XGBoost models unavailable: %s", exc)
     except Exception as exc:  # A corrupt/incompatible artifact must not break health checks.
         app.state.model_load_error = f"Could not load trained model ({type(exc).__name__})."
-        LOGGER.exception("Could not load trained flood model")
-    try:
-        app.state.risk_model = _load_risk_model_artifact()
-    except (FileNotFoundError, ValueError) as exc:
-        app.state.risk_model_load_error = str(exc)
-        LOGGER.warning("Three-class risk model unavailable: %s", exc)
-    except Exception as exc:
-        app.state.risk_model_load_error = f"Could not load risk model ({type(exc).__name__})."
-        LOGGER.exception("Could not load three-class risk model")
+        app.state.risk_model_load_error = app.state.model_load_error
+        LOGGER.exception("Could not load XGBoost models")
     yield
 
 
 app = FastAPI(
     title="Flood Monitoring and Prediction API",
     version="1.1.0",
-    description="Demonstration API with a provisional-label Random Forest model.",
+    description="Research API using two XGBoost models trained on provisional flood labels.",
     servers=[{"url": "http://127.0.0.1:8000", "description": "Local development server"}],
     lifespan=lifespan,
 )
@@ -199,7 +200,7 @@ def model_status(request: Request):
     artifact = request.app.state.risk_model
     return {
         "trained_model_ready": artifact is not None,
-        "trained_model": "RandomForestClassifier (three provisional risk classes)",
+        "trained_model": "XGBClassifier (three provisional risk classes)",
         "features": artifact["features"] if artifact is not None else FEATURES,
         "target": "Flood_Risk_Level",
         "data_kind": "provisional-label dataset",
@@ -213,7 +214,7 @@ def predict_with_trained_model(payload: DatasetPredictionRequest, request: Reque
     if artifact is None:
         raise HTTPException(
             status_code=503,
-            detail=request.app.state.model_load_error or "Trained model is unavailable.",
+            detail=request.app.state.risk_model_load_error or "Trained XGBoost model is unavailable.",
         )
 
     input_values = payload.model_dump()
@@ -237,7 +238,7 @@ def predict_with_trained_model(payload: DatasetPredictionRequest, request: Reque
         "probability": round(probability, 4),
         "probability_percent": round(probability * 100, 1),
         "data_kind": "provisional-label dataset model",
-        "model": "random_forest_three_class",
+        "model": "xgboost_three_class",
         "disclaimer": RISK_DISCLAIMER,
     }
     save_prediction(payload.model_dump(mode="json"), result)

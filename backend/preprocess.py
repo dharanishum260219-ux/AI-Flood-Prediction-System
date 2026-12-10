@@ -26,14 +26,14 @@ OUTPUT_DIR = PROJECT_ROOT / "data" / "processed"
 TARGET_CANDIDATES = ("flood_risk", "flood_event", "flood", "Flood", "target", "label", "Flood_Outcome")
 LABEL_COLUMNS = (*TARGET_CANDIDATES, "Flood_Risk_Level")
 MODEL_FEATURE_ALIASES = {
-    "Rainfall": ("Rainfall", "rain_mm"),
-    "Temperature": ("Temperature", "temperature_mean_c"),
-    "Humidity": ("Humidity", "relative_humidity_mean_pct"),
-    # River discharge is deliberately not an alias for river level.
-    "River_Level": ("River_Level", "river_level_m"),
-    "Soil_Moisture": ("Soil_Moisture", "soil_moisture_0_100cm_m3m3"),
+    "rain_mm": ("rain_mm",),
+    "temperature_mean_c": ("temperature_mean_c",),
+    "relative_humidity_mean_pct": ("relative_humidity_mean_pct",),
+    # The trained models use discharge, which is distinct from water level.
+    "river_discharge_m3s": ("river_discharge_m3s",),
+    "soil_moisture_0_100cm_m3m3": ("soil_moisture_0_100cm_m3m3",),
 }
-MODEL_TARGET_ALIASES = ("Flood", "flood_risk", "Flood_Outcome")
+MODEL_TARGET_ALIASES = ("Flood_Outcome",)
 RIVER_MEASUREMENT_COLUMNS = {
     "river_discharge_m3s",
     "river_discharge",
@@ -106,8 +106,8 @@ def build_model_xy(frame: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series, dict[s
     if missing_features or target is None:
         missing = missing_features + (["Flood"] if target is None else [])
         reason = "Missing required columns: " + ", ".join(missing)
-        if "River_Level" in missing_features and "river_discharge_m3s" in frame.columns:
-            reason += ". river_discharge_m3s is present, but discharge cannot replace river level"
+        if "river_discharge_m3s" in missing_features and "River_Level" in frame.columns:
+            reason += ". River_Level is present, but water level cannot replace river discharge"
         raise ValueError(reason + ".")
 
     X = frame[[source_columns[name] for name in MODEL_FEATURE_ALIASES]].copy()

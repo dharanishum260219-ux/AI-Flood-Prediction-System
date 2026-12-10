@@ -1,0 +1,698 @@
+{
+  "model_name": "XGBoost",
+  "model_version": "xgboost-1.0.0",
+  "trained_at": "2026-12-10T15:03:03.362776+00:00",
+  "dataset_audit": "data\\processed\\xgboost_dataset_audit.json",
+  "split_method": "Existing chronological 70/15/15 date-grouped splits; no shuffling.",
+  "selected_features_in_order": [
+    "rain_mm",
+    "temperature_mean_c",
+    "relative_humidity_mean_pct",
+    "river_discharge_m3s",
+    "soil_moisture_0_100cm_m3m3"
+  ],
+  "selected_parameters": {
+    "binary": {
+      "n_estimators": 180,
+      "max_depth": 4,
+      "learning_rate": 0.05,
+      "min_child_weight": 5,
+      "subsample": 0.85,
+      "colsample_bytree": 0.9,
+      "gamma": 0.1,
+      "reg_alpha": 0.0,
+      "reg_lambda": 1.5
+    },
+    "risk": {
+      "n_estimators": 120,
+      "max_depth": 3,
+      "learning_rate": 0.08,
+      "min_child_weight": 3,
+      "subsample": 0.9,
+      "colsample_bytree": 0.9,
+      "gamma": 0.0,
+      "reg_alpha": 0.0,
+      "reg_lambda": 1.0
+    }
+  },
+  "validation": {
+    "binary": {
+      "rows": 2010,
+      "class_counts": {
+        "0": 1844,
+        "1": 166
+      },
+      "threshold": 0.23950782418251038,
+      "accuracy": 0.9303482587064676,
+      "balanced_accuracy": 0.9455936544442411,
+      "precision": 0.54421768707483,
+      "recall": 0.963855421686747,
+      "f1": 0.6956521739130435,
+      "average_precision_pr_auc": 0.8881424343159513,
+      "roc_auc": 0.9861746334579098,
+      "classification_report": {
+        "No Flood": {
+          "precision": 0.9965034965034965,
+          "recall": 0.9273318872017353,
+          "f1-score": 0.9606741573033708,
+          "support": 1844.0
+        },
+        "Flood": {
+          "precision": 0.54421768707483,
+          "recall": 0.963855421686747,
+          "f1-score": 0.6956521739130435,
+          "support": 166.0
+        },
+        "accuracy": 0.9303482587064676,
+        "macro avg": {
+          "precision": 0.7703605917891632,
+          "recall": 0.9455936544442411,
+          "f1-score": 0.8281631656082071,
+          "support": 2010.0
+        },
+        "weighted avg": {
+          "precision": 0.9591505391078952,
+          "recall": 0.9303482587064676,
+          "f1-score": 0.9387867696203885,
+          "support": 2010.0
+        }
+      },
+      "confusion_matrix_labels_0_1": [
+        [
+          1710,
+          134
+        ],
+        [
+          6,
+          160
+        ]
+      ]
+    },
+    "risk": {
+      "rows": 2010,
+      "class_counts": {
+        "0": 1092,
+        "1": 752,
+        "2": 166
+      },
+      "accuracy": 0.8213930348258707,
+      "balanced_accuracy": 0.8265974231271591,
+      "macro_f1": 0.7848112041641379,
+      "weighted_f1": 0.8176078571655365,
+      "per_class": {
+        "Low Risk": {
+          "precision": 0.8549747048903878,
+          "recall": 0.9285714285714286,
+          "f1-score": 0.8902546093064091,
+          "support": 1092.0
+        },
+        "Medium Risk": {
+          "precision": 0.8382099827882961,
+          "recall": 0.6476063829787234,
+          "f1-score": 0.7306826706676669,
+          "support": 752.0
+        },
+        "High Risk": {
+          "precision": 0.6172839506172839,
+          "recall": 0.9036144578313253,
+          "f1-score": 0.7334963325183375,
+          "support": 166.0
+        }
+      },
+      "high_risk_recall": 0.9036144578313253,
+      "classification_report": {
+        "Low Risk": {
+          "precision": 0.8549747048903878,
+          "recall": 0.9285714285714286,
+          "f1-score": 0.8902546093064091,
+          "support": 1092.0
+        },
+        "Medium Risk": {
+          "precision": 0.8382099827882961,
+          "recall": 0.6476063829787234,
+          "f1-score": 0.7306826706676669,
+          "support": 752.0
+        },
+        "High Risk": {
+          "precision": 0.6172839506172839,
+          "recall": 0.9036144578313253,
+          "f1-score": 0.7334963325183375,
+          "support": 166.0
+        },
+        "accuracy": 0.8213930348258707,
+        "macro avg": {
+          "precision": 0.7701562127653226,
+          "recall": 0.8265974231271591,
+          "f1-score": 0.7848112041641379,
+          "support": 2010.0
+        },
+        "weighted avg": {
+          "precision": 0.8290723485570006,
+          "recall": 0.8213930348258707,
+          "f1-score": 0.8176078571655365,
+          "support": 2010.0
+        }
+      },
+      "confusion_matrix_labels_0_1_2": [
+        [
+          1014,
+          78,
+          0
+        ],
+        [
+          172,
+          487,
+          93
+        ],
+        [
+          0,
+          16,
+          150
+        ]
+      ]
+    }
+  },
+  "test": {
+    "binary": {
+      "rows": 2010,
+      "class_counts": {
+        "0": 1786,
+        "1": 224
+      },
+      "threshold": 0.23950782418251038,
+      "accuracy": 0.9114427860696518,
+      "balanced_accuracy": 0.9345504719244921,
+      "precision": 0.5595854922279793,
+      "recall": 0.9642857142857143,
+      "f1": 0.7081967213114754,
+      "average_precision_pr_auc": 0.8584218812872019,
+      "roc_auc": 0.9806905895056792,
+      "classification_report": {
+        "No Flood": {
+          "precision": 0.9950738916256158,
+          "recall": 0.9048152295632699,
+          "f1-score": 0.9478005865102639,
+          "support": 1786.0
+        },
+        "Flood": {
+          "precision": 0.5595854922279793,
+          "recall": 0.9642857142857143,
+          "f1-score": 0.7081967213114754,
+          "support": 224.0
+        },
+        "accuracy": 0.9114427860696518,
+        "macro avg": {
+          "precision": 0.7773296919267976,
+          "recall": 0.9345504719244921,
+          "f1-score": 0.8279986539108697,
+          "support": 2010.0
+        },
+        "weighted avg": {
+          "precision": 0.94654185109573,
+          "recall": 0.9114427860696518,
+          "f1-score": 0.9210984642194537,
+          "support": 2010.0
+        }
+      },
+      "confusion_matrix_labels_0_1": [
+        [
+          1616,
+          170
+        ],
+        [
+          8,
+          216
+        ]
+      ]
+    },
+    "risk": {
+      "rows": 2010,
+      "class_counts": {
+        "0": 1051,
+        "1": 735,
+        "2": 224
+      },
+      "accuracy": 0.8572139303482587,
+      "balanced_accuracy": 0.8656249797730701,
+      "macro_f1": 0.8313515456072064,
+      "weighted_f1": 0.8608086727132996,
+      "per_class": {
+        "Low Risk": {
+          "precision": 0.96723044397463,
+          "recall": 0.8705994291151284,
+          "f1-score": 0.9163745618427641,
+          "support": 1051.0
+        },
+        "Medium Risk": {
+          "precision": 0.7952755905511811,
+          "recall": 0.8244897959183674,
+          "f1-score": 0.8096192384769539,
+          "support": 735.0
+        },
+        "High Risk": {
+          "precision": 0.6688741721854304,
+          "recall": 0.9017857142857143,
+          "f1-score": 0.7680608365019012,
+          "support": 224.0
+        }
+      },
+      "high_risk_recall": 0.9017857142857143,
+      "classification_report": {
+        "Low Risk": {
+          "precision": 0.96723044397463,
+          "recall": 0.8705994291151284,
+          "f1-score": 0.9163745618427641,
+          "support": 1051.0
+        },
+        "Medium Risk": {
+          "precision": 0.7952755905511811,
+          "recall": 0.8244897959183674,
+          "f1-score": 0.8096192384769539,
+          "support": 735.0
+        },
+        "High Risk": {
+          "precision": 0.6688741721854304,
+          "recall": 0.9017857142857143,
+          "f1-score": 0.7680608365019012,
+          "support": 224.0
+        },
+        "accuracy": 0.8572139303482587,
+        "macro avg": {
+          "precision": 0.8104600689037472,
+          "recall": 0.8656249797730701,
+          "f1-score": 0.8313515456072064,
+          "support": 2010.0
+        },
+        "weighted avg": {
+          "precision": 0.8711017762397963,
+          "recall": 0.8572139303482587,
+          "f1-score": 0.8608086727132996,
+          "support": 2010.0
+        }
+      },
+      "confusion_matrix_labels_0_1_2": [
+        [
+          915,
+          134,
+          2
+        ],
+        [
+          31,
+          606,
+          98
+        ],
+        [
+          0,
+          22,
+          202
+        ]
+      ]
+    }
+  },
+  "cross_validation": {
+    "binary": {
+      "method": "3-fold expanding-window TimeSeriesSplit by unique date; locations on a date stay together.",
+      "metric": "average precision",
+      "candidates": [
+        {
+          "candidate": 1,
+          "parameters": {
+            "n_estimators": 120,
+            "max_depth": 3,
+            "learning_rate": 0.08,
+            "min_child_weight": 3,
+            "subsample": 0.9,
+            "colsample_bytree": 0.9,
+            "gamma": 0.0,
+            "reg_alpha": 0.0,
+            "reg_lambda": 1.0
+          },
+          "fold_scores": [
+            {
+              "fold": 1,
+              "train_date_range": [
+                "2023-01-01T00:00:00+00:00",
+                "2023-08-23T00:00:00+00:00"
+              ],
+              "validation_date_range": [
+                "2023-08-24T00:00:00+00:00",
+                "2024-04-13T00:00:00+00:00"
+              ],
+              "average_precision": 0.8456937170047995
+            },
+            {
+              "fold": 2,
+              "train_date_range": [
+                "2023-01-01T00:00:00+00:00",
+                "2024-04-13T00:00:00+00:00"
+              ],
+              "validation_date_range": [
+                "2024-04-14T00:00:00+00:00",
+                "2024-12-03T00:00:00+00:00"
+              ],
+              "average_precision": 0.8890580637063293
+            },
+            {
+              "fold": 3,
+              "train_date_range": [
+                "2023-01-01T00:00:00+00:00",
+                "2024-12-03T00:00:00+00:00"
+              ],
+              "validation_date_range": [
+                "2024-12-04T00:00:00+00:00",
+                "2025-07-25T00:00:00+00:00"
+              ],
+              "average_precision": 0.7020408877756223
+            }
+          ],
+          "mean_selection_score": 0.812264222828917
+        },
+        {
+          "candidate": 2,
+          "parameters": {
+            "n_estimators": 180,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "min_child_weight": 5,
+            "subsample": 0.85,
+            "colsample_bytree": 0.9,
+            "gamma": 0.1,
+            "reg_alpha": 0.0,
+            "reg_lambda": 1.5
+          },
+          "fold_scores": [
+            {
+              "fold": 1,
+              "train_date_range": [
+                "2023-01-01T00:00:00+00:00",
+                "2023-08-23T00:00:00+00:00"
+              ],
+              "validation_date_range": [
+                "2023-08-24T00:00:00+00:00",
+                "2024-04-13T00:00:00+00:00"
+              ],
+              "average_precision": 0.8449963087794833
+            },
+            {
+              "fold": 2,
+              "train_date_range": [
+                "2023-01-01T00:00:00+00:00",
+                "2024-04-13T00:00:00+00:00"
+              ],
+              "validation_date_range": [
+                "2024-04-14T00:00:00+00:00",
+                "2024-12-03T00:00:00+00:00"
+              ],
+              "average_precision": 0.8985421505247686
+            },
+            {
+              "fold": 3,
+              "train_date_range": [
+                "2023-01-01T00:00:00+00:00",
+                "2024-12-03T00:00:00+00:00"
+              ],
+              "validation_date_range": [
+                "2024-12-04T00:00:00+00:00",
+                "2025-07-25T00:00:00+00:00"
+              ],
+              "average_precision": 0.7150029771152319
+            }
+          ],
+          "mean_selection_score": 0.819513812139828
+        },
+        {
+          "candidate": 3,
+          "parameters": {
+            "n_estimators": 220,
+            "max_depth": 5,
+            "learning_rate": 0.04,
+            "min_child_weight": 5,
+            "subsample": 0.85,
+            "colsample_bytree": 0.85,
+            "gamma": 0.1,
+            "reg_alpha": 0.05,
+            "reg_lambda": 2.0
+          },
+          "fold_scores": [
+            {
+              "fold": 1,
+              "train_date_range": [
+                "2023-01-01T00:00:00+00:00",
+                "2023-08-23T00:00:00+00:00"
+              ],
+              "validation_date_range": [
+                "2023-08-24T00:00:00+00:00",
+                "2024-04-13T00:00:00+00:00"
+              ],
+              "average_precision": 0.837901694994979
+            },
+            {
+              "fold": 2,
+              "train_date_range": [
+                "2023-01-01T00:00:00+00:00",
+                "2024-04-13T00:00:00+00:00"
+              ],
+              "validation_date_range": [
+                "2024-04-14T00:00:00+00:00",
+                "2024-12-03T00:00:00+00:00"
+              ],
+              "average_precision": 0.8994367900567259
+            },
+            {
+              "fold": 3,
+              "train_date_range": [
+                "2023-01-01T00:00:00+00:00",
+                "2024-12-03T00:00:00+00:00"
+              ],
+              "validation_date_range": [
+                "2024-12-04T00:00:00+00:00",
+                "2025-07-25T00:00:00+00:00"
+              ],
+              "average_precision": 0.7193638308400581
+            }
+          ],
+          "mean_selection_score": 0.818900771963921
+        }
+      ],
+      "selected_candidate": 2,
+      "selected_parameters": {
+        "n_estimators": 180,
+        "max_depth": 4,
+        "learning_rate": 0.05,
+        "min_child_weight": 5,
+        "subsample": 0.85,
+        "colsample_bytree": 0.9,
+        "gamma": 0.1,
+        "reg_alpha": 0.0,
+        "reg_lambda": 1.5
+      },
+      "selected_mean_score": 0.819513812139828
+    },
+    "risk": {
+      "method": "3-fold expanding-window TimeSeriesSplit by unique date; locations on a date stay together.",
+      "metric": "equal-weight mean of macro F1 and High Risk recall",
+      "candidates": [
+        {
+          "candidate": 1,
+          "parameters": {
+            "n_estimators": 120,
+            "max_depth": 3,
+            "learning_rate": 0.08,
+            "min_child_weight": 3,
+            "subsample": 0.9,
+            "colsample_bytree": 0.9,
+            "gamma": 0.0,
+            "reg_alpha": 0.0,
+            "reg_lambda": 1.0
+          },
+          "fold_scores": [
+            {
+              "fold": 1,
+              "train_date_range": [
+                "2023-01-01T00:00:00+00:00",
+                "2023-08-23T00:00:00+00:00"
+              ],
+              "validation_date_range": [
+                "2023-08-24T00:00:00+00:00",
+                "2024-04-13T00:00:00+00:00"
+              ],
+              "macro_f1": 0.7910226720887338,
+              "high_risk_recall": 0.9193548387096774,
+              "selection_score": 0.8551887553992056
+            },
+            {
+              "fold": 2,
+              "train_date_range": [
+                "2023-01-01T00:00:00+00:00",
+                "2024-04-13T00:00:00+00:00"
+              ],
+              "validation_date_range": [
+                "2024-04-14T00:00:00+00:00",
+                "2024-12-03T00:00:00+00:00"
+              ],
+              "macro_f1": 0.831056889917468,
+              "high_risk_recall": 0.8622222222222222,
+              "selection_score": 0.8466395560698451
+            },
+            {
+              "fold": 3,
+              "train_date_range": [
+                "2023-01-01T00:00:00+00:00",
+                "2024-12-03T00:00:00+00:00"
+              ],
+              "validation_date_range": [
+                "2024-12-04T00:00:00+00:00",
+                "2025-07-25T00:00:00+00:00"
+              ],
+              "macro_f1": 0.7738013845873856,
+              "high_risk_recall": 0.9705882352941176,
+              "selection_score": 0.8721948099407516
+            }
+          ],
+          "mean_selection_score": 0.8580077071366007
+        },
+        {
+          "candidate": 2,
+          "parameters": {
+            "n_estimators": 180,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "min_child_weight": 5,
+            "subsample": 0.85,
+            "colsample_bytree": 0.9,
+            "gamma": 0.1,
+            "reg_alpha": 0.0,
+            "reg_lambda": 1.5
+          },
+          "fold_scores": [
+            {
+              "fold": 1,
+              "train_date_range": [
+                "2023-01-01T00:00:00+00:00",
+                "2023-08-23T00:00:00+00:00"
+              ],
+              "validation_date_range": [
+                "2023-08-24T00:00:00+00:00",
+                "2024-04-13T00:00:00+00:00"
+              ],
+              "macro_f1": 0.7731771372047334,
+              "high_risk_recall": 0.9032258064516129,
+              "selection_score": 0.8382014718281732
+            },
+            {
+              "fold": 2,
+              "train_date_range": [
+                "2023-01-01T00:00:00+00:00",
+                "2024-04-13T00:00:00+00:00"
+              ],
+              "validation_date_range": [
+                "2024-04-14T00:00:00+00:00",
+                "2024-12-03T00:00:00+00:00"
+              ],
+              "macro_f1": 0.8474551883057693,
+              "high_risk_recall": 0.8444444444444444,
+              "selection_score": 0.8459498163751069
+            },
+            {
+              "fold": 3,
+              "train_date_range": [
+                "2023-01-01T00:00:00+00:00",
+                "2024-12-03T00:00:00+00:00"
+              ],
+              "validation_date_range": [
+                "2024-12-04T00:00:00+00:00",
+                "2025-07-25T00:00:00+00:00"
+              ],
+              "macro_f1": 0.7772643854488726,
+              "high_risk_recall": 0.9705882352941176,
+              "selection_score": 0.8739263103714952
+            }
+          ],
+          "mean_selection_score": 0.8526925328582585
+        },
+        {
+          "candidate": 3,
+          "parameters": {
+            "n_estimators": 220,
+            "max_depth": 5,
+            "learning_rate": 0.04,
+            "min_child_weight": 5,
+            "subsample": 0.85,
+            "colsample_bytree": 0.85,
+            "gamma": 0.1,
+            "reg_alpha": 0.05,
+            "reg_lambda": 2.0
+          },
+          "fold_scores": [
+            {
+              "fold": 1,
+              "train_date_range": [
+                "2023-01-01T00:00:00+00:00",
+                "2023-08-23T00:00:00+00:00"
+              ],
+              "validation_date_range": [
+                "2023-08-24T00:00:00+00:00",
+                "2024-04-13T00:00:00+00:00"
+              ],
+              "macro_f1": 0.79042201088857,
+              "high_risk_recall": 0.9032258064516129,
+              "selection_score": 0.8468239086700915
+            },
+            {
+              "fold": 2,
+              "train_date_range": [
+                "2023-01-01T00:00:00+00:00",
+                "2024-04-13T00:00:00+00:00"
+              ],
+              "validation_date_range": [
+                "2024-04-14T00:00:00+00:00",
+                "2024-12-03T00:00:00+00:00"
+              ],
+              "macro_f1": 0.847967056442224,
+              "high_risk_recall": 0.8244444444444444,
+              "selection_score": 0.8362057504433342
+            },
+            {
+              "fold": 3,
+              "train_date_range": [
+                "2023-01-01T00:00:00+00:00",
+                "2024-12-03T00:00:00+00:00"
+              ],
+              "validation_date_range": [
+                "2024-12-04T00:00:00+00:00",
+                "2025-07-25T00:00:00+00:00"
+              ],
+              "macro_f1": 0.7781652098236895,
+              "high_risk_recall": 0.9705882352941176,
+              "selection_score": 0.8743767225589036
+            }
+          ],
+          "mean_selection_score": 0.8524687938907766
+        }
+      ],
+      "selected_candidate": 1,
+      "selected_parameters": {
+        "n_estimators": 120,
+        "max_depth": 3,
+        "learning_rate": 0.08,
+        "min_child_weight": 3,
+        "subsample": 0.9,
+        "colsample_bytree": 0.9,
+        "gamma": 0.0,
+        "reg_alpha": 0.0,
+        "reg_lambda": 1.0
+      },
+      "selected_mean_score": 0.8580077071366007
+    }
+  },
+  "threshold_selection": "Binary threshold selected on validation by F2; test data was not used for tuning or threshold selection.",
+  "warning": "Predictions reproduce provisional labels and are not validated flood forecasts or government warnings.",
+  "plots": [
+    "backend\\models\\evaluation\\xgboost_binary_confusion_matrix.png",
+    "backend\\models\\evaluation\\xgboost_binary_feature_importance.png",
+    "backend\\models\\evaluation\\xgboost_risk_confusion_matrix.png",
+    "backend\\models\\evaluation\\xgboost_risk_feature_importance.png",
+    "backend\\models\\evaluation\\xgboost_binary_roc.png",
+    "backend\\models\\evaluation\\xgboost_binary_precision_recall.png"
+  ]
+}

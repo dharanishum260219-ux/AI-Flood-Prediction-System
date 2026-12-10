@@ -5,7 +5,7 @@ import pandas as pd
 from ml.data_preprocessing import FEATURES
 
 MODEL_DIR = Path(__file__).resolve().parent / "models"
-MODEL_FILES = {"xgboost": "xgboost.joblib", "random_forest": "random_forest.joblib"}
+MODEL_FILES = {"xgboost": "xgboost.joblib"}
 
 def load_model(model_name="xgboost"):
     if model_name not in MODEL_FILES:
