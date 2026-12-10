@@ -4,6 +4,28 @@ FloodWatch is a research prototype using React/Vite, FastAPI, SQLite, and two tr
 
 > **Research prototype:** dataset labels are provisional and their source and event horizon are undocumented. Predictions are not validated flood forecasts, official warnings, or emergency guidance. Follow official local authorities. No live river gauge or email/SMS delivery is configured.
 
+## Table of contents
+
+- [Overview](#overview)
+- [System architecture](#system-architecture)
+- [Project structure](#project-structure)
+- [Dataset and model](#dataset-and-model)
+- [Setup (Windows PowerShell)](#setup-windows-powershell)
+- [Train and run](#train-and-run)
+- [API endpoints](#api-endpoints)
+- [Environment variables](#environment-variables)
+- [SQLite and migrations](#sqlite-and-migrations)
+- [Tests and build](#tests-and-build)
+- [Troubleshooting](#troubleshooting)
+
+## Overview
+
+FloodWatch is a full-stack research prototype for exploring rainfall and weather conditions and recording model-based flood risk estimates for configured stations. The React/Vite dashboard communicates with a FastAPI backend, which retrieves weather and precipitation from Open-Meteo, validates prediction inputs, runs two XGBoost classifiers, and stores successful results and dashboard notices in SQLite.
+
+The two classifiers return related but separate outputs: a binary Flood / No Flood estimate and a Low / Medium / High Risk class. The dashboard also provides a station map, forecast and historical rainfall views, prediction history, and dashboard-only alerts. Required humidity, river-discharge, and soil-moisture inputs must be supplied when verified readings are unavailable; the application does not invent them.
+
+**Important limitations:** the dataset labels are provisional and their definitions and forecast horizon are undocumented. The bundled station/discharge CSV is demonstration data, not a live gauge feed; river water level is therefore unavailable. Model estimates are not validated forecasts or official emergency warnings. The system has no configured SMS or email delivery.
+
 ## Project structure
 
 ```text
@@ -25,21 +47,72 @@ ml/                    Data utilities and legacy-compatible XGBoost entry points
 tests/                 API, dataset, database, OpenAPI, model and integration tests
 ```
 
-## Architecture
+## System architecture
 
 ```mermaid
-flowchart LR
-  Browser[React dashboard :5173] -->|Axios /api| Vite[Vite proxy]
-  Vite --> FastAPI[FastAPI :8000]
-  FastAPI --> Weather[Open-Meteo weather and rainfall]
-  FastAPI --> Dataset[Bundled station/discharge CSV]
-  FastAPI --> Binary[XGBoost Flood_Outcome]
-  FastAPI --> Risk[XGBoost Flood_Risk_Level]
-  FastAPI <--> SQLite[(SQLite history and dashboard alerts)]
-  FastAPI --> Vite --> Browser
+flowchart TB
+  subgraph Client["Client layer · React + Vite"]
+    User[Operator]
+    UI[React dashboard pages and reusable components]
+    APIClient[Central Axios API service]
+    Map[Leaflet station map and map tile layers]
+    User --> UI
+    UI --> Map
+    UI <--> APIClient
+  end
+
+  subgraph Transport["Development transport"]
+    Proxy[Vite /api proxy · port 5173]
+  end
+
+  subgraph Service["Application layer · FastAPI · port 8000"]
+    Routes[Health, location, weather, rainfall, river, prediction, history and alert routes]
+    Providers[Data collection and validation services]
+    Inference[Prediction service · ordered feature validation]
+    AlertLogic[Dashboard alert and duplicate suppression]
+  end
+
+  subgraph Sources["Data sources"]
+    OpenMeteo[Open-Meteo weather and precipitation APIs]
+    CSV[Bundled station and demonstration observation CSV]
+    Operator[Operator-supplied humidity, discharge and soil moisture]
+    Tiles[OpenStreetMap · Esri · CARTO map tiles]
+  end
+
+  subgraph Models["Model layer · loaded at backend startup"]
+    Binary[XGBoost binary classifier<br/>Flood_Outcome · 0 / 1]
+    Risk[XGBoost three-class classifier<br/>Flood_Risk_Level · 0 / 1 / 2]
+    Metadata[Feature order and model metadata]
+  end
+
+  DB[(SQLite · locations, predictions, history and alerts)]
+
+  APIClient -->|/api requests in development| Proxy --> Routes
+  APIClient -.->|Configured API base URL in deployment| Routes
+  Routes --> Providers
+  Providers <-->|Weather and rainfall requests| OpenMeteo
+  Providers -->|Station metadata and historical demo data| CSV
+  Map --> Tiles
+  UI -->|Required measured inputs| Operator
+  Operator --> Inference
+  Routes --> Inference
+  Inference -->|Five validated features, same order| Binary
+  Inference -->|Five validated features, same order| Risk
+  Metadata --> Inference
+  Inference -->|Successful prediction record| DB
+  Inference --> AlertLogic -->|Deduplicated dashboard notice| DB
+  Routes <-->|Read and write application records| DB
+  Routes -->|JSON responses and provenance| APIClient
 ```
 
-React uses the centralized Axios service and Vite forwards `/api` to FastAPI. The backend validates request fields, loads the two native XGBoost JSON artifacts once at startup, returns both classifications and probabilities, and saves successful predictions/history to SQLite. Weather and rainfall use Open-Meteo. Discharge data in the bundled CSV is marked simulated; it is not a live gauge or water level. Alerts are dashboard notices only.
+### Request and prediction flow
+
+1. The dashboard requests station, weather, rainfall, gauge-availability, history, and alert data through the centralized Axios client. During local development, Vite proxies `/api` to FastAPI; deployments can configure the API base URL directly.
+2. FastAPI obtains weather and precipitation from Open-Meteo and station metadata from the bundled CSV. Gauge availability is reported explicitly; synthetic historical discharge is not presented as live river level.
+3. For a prediction, the frontend submits location context and required measurements. Pydantic validates the request, and the backend arranges the five model features in the metadata-defined order before calling both XGBoost classifiers.
+4. FastAPI returns the binary outcome, risk class, probabilities, model version, input provenance, and any disagreement notice. Successful predictions and generated dashboard alerts are saved to SQLite and can be retrieved by the history and alert routes.
+
+The map uses Leaflet with selectable OpenStreetMap, Esri, or CARTO tiles. Map markers represent configured stations and saved model predictions; they do not represent observed flood boundaries. River and alert data are displayed only when returned by the backend. Alerts are dashboard-only and do not send SMS or email.
 
 ## Dataset and model
 

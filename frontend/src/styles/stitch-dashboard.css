@@ -115,7 +115,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 
 .stitch-content .flood-map-panel { border: 1px solid var(--hg-line); border-radius: 9px; background: white; box-shadow: none; }
 .stitch-content .flood-map-panel .data-panel-title h3 { color: var(--hg-navy); }
-.stitch-content .map-frame { height: 450px; border: 1px solid var(--hg-line); border-radius: 7px; }
+.stitch-content .map-frame { position: relative; height: 450px; border: 1px solid var(--hg-line); border-radius: 7px; }
 .stitch-content .map-risk-summary>div { border-color: #d7dfe9; background: #f8fafc; }
 .stitch-content .map-risk-summary span { color: #596779; }
 .stitch-content .map-risk-summary b { color: #1a2d47; }
