@@ -1,0 +1,14 @@
+# Architecture
+
+- `frontend/` is the React/Vite dashboard integrated with the OpenAPI routes through Axios. While visible, it refreshes weather, rainfall, river availability, SQLite chart history, predictions, and dashboard notifications every five minutes by default. After an initial successful prediction, changes to model-used daily rain or mean temperature trigger recalculation; user-supplied humidity, discharge, and soil moisture are preserved. `frontend/src/components/` contains the modular navbar, dashboard cards, map, history, and alert panels.
+- `backend/api/` contains FastAPI routers for health, locations, Open-Meteo weather/rainfall, river availability, predictions, prediction history, chart history, and alerts. `GET /api/history` returns location-filtered SQLite time series for the dashboard charts.
+- `backend/schemas/api.py` defines request and response payloads with the OpenAPI camelCase field names.
+- `backend/services/open_meteo.py` makes timeout-bound requests to the forecast and historical archive endpoints. `backend/services/history_service.py` stores and retrieves API prediction rows. `backend/services/alert_service.py` creates deduplicated, threshold-triggered dashboard-only notices; it does not send public, email, or SMS warnings.
+- `backend/database/database.py` defines the six location-linked tables (`locations`, `predictions`, `weather_history`, `rainfall_history`, `river_history`, and `alerts`) and shared persistence helpers. Prediction rows have an optional `actual_outcome`, which remains empty until a ground-truth outcome is recorded; model output is never copied into it. `backend/database/connection.py` initializes them while retaining the legacy tables for compatibility. `data/floodwatch.sqlite3` is the default local database.
+- `backend/models/` holds the pre-existing binary Random Forest and the separately trained three-class risk model. The risk model can be rebuilt with `python -m backend.train_risk_model`.
+- `backend/openapi.json` is the source contract served by Swagger/OpenAPI compatibility tests.
+- `backend/train_model.py` and `backend/train_risk_model.py` train binary and three-class classifiers using the same five ordered inputs. Successful location, weather, rainfall, river, prediction, and alert responses are stored with timestamps and location identifiers. `backend/preprocess.py` validates data but does not create flood labels.
+- `data/raw/flood_data.csv` is a bundled demonstration dataset. Flood labels are provisional, and river-level readings and verified thresholds are absent.
+- `tests/` contains independent FastAPI TestClient tests. External weather requests are mocked; live provider connectivity is not assumed by the test suite.
+
+The prediction routes mark model output as simulated because the source labels have not been validated. Alert delivery currently stores dashboard notifications only; email and SMS are not configured.

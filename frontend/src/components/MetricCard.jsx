@@ -1,0 +1,3 @@
+export default function MetricCard({ label, value, unit, tag, color }) {
+  return <article className="metric"><div className="metric-label">{label}<span className={`metric-symbol ${color}`}>⌁</span></div><div className="metric-value">{value}<small>{unit}</small></div><div className="metric-bottom"><span className={`pill ${color}`}>{tag}</span><span>Illustrative reading</span></div><div className={`mini-chart ${color}`}><svg viewBox="0 0 220 34" preserveAspectRatio="none"><path d="M0 28 C17 25 22 29 38 19 S59 25 76 17 S96 20 111 10 S133 18 148 9 S169 14 183 6 S204 11 220 2"/></svg></div></article>;
+}

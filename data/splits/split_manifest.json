@@ -1,0 +1,38 @@
+{
+  "source": "data\\processed\\flood_data_cleaned.csv",
+  "method": "Chronological split by unique date; no shuffling; all locations on a date stay together.",
+  "requested_shares": {
+    "training": 0.7,
+    "validation": 0.15,
+    "testing": 0.15
+  },
+  "source_rows": 13390,
+  "source_distinct_dates": 1339,
+  "splits": {
+    "training": {
+      "file": "data\\splits\\flood_data_training.csv",
+      "rows": 9370,
+      "distinct_dates": 937,
+      "row_share": 0.6997759522031367,
+      "start_date": "2023-01-01T00:00:00Z",
+      "end_date": "2025-07-25T00:00:00Z"
+    },
+    "validation": {
+      "file": "data\\splits\\flood_data_validation.csv",
+      "rows": 2010,
+      "distinct_dates": 201,
+      "row_share": 0.15011202389843167,
+      "start_date": "2025-07-26T00:00:00Z",
+      "end_date": "2026-02-11T00:00:00Z"
+    },
+    "testing": {
+      "file": "data\\splits\\flood_data_testing.csv",
+      "rows": 2010,
+      "distinct_dates": 201,
+      "row_share": 0.15011202389843167,
+      "start_date": "2026-02-12T00:00:00Z",
+      "end_date": "2026-08-31T00:00:00Z"
+    }
+  },
+  "note": "Flood_Outcome and Flood_Risk_Level are provisional labels. Keep both out of model input features."
+}

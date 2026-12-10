@@ -1,0 +1,450 @@
+{
+  "algorithm": "RandomForestClassifier",
+  "source": "chronological data/splits CSV files",
+  "features": [
+    "rain_mm",
+    "temperature_mean_c",
+    "relative_humidity_mean_pct",
+    "river_discharge_m3s",
+    "soil_moisture_0_100cm_m3m3"
+  ],
+  "target": "Flood_Outcome",
+  "river_feature_note": "river_discharge_m3s is measured discharge; no River_Level column is present.",
+  "label_status": "provisional",
+  "tuning_metric": "validation average precision",
+  "best_parameters": {
+    "n_estimators": 200,
+    "max_depth": null,
+    "min_samples_leaf": 1,
+    "class_weight": "balanced",
+    "random_state": 42,
+    "n_jobs": -1
+  },
+  "best_validation_average_precision": 0.8839235756220577,
+  "validation": {
+    "rows": 2010,
+    "flood_cases": 166,
+    "non_flood_cases": 1844,
+    "threshold": 0.725,
+    "accuracy": 0.9691542288557214,
+    "balanced_accuracy": 0.8708118809293574,
+    "precision": 0.8561643835616438,
+    "recall": 0.7530120481927711,
+    "f1": 0.8012820512820513,
+    "average_precision": 0.8839235756220577,
+    "roc_auc": 0.9860929618691686,
+    "confusion_matrix_labels_0_1": [
+      [
+        1823,
+        21
+      ],
+      [
+        41,
+        125
+      ]
+    ],
+    "start_date": "2025-07-26T00:00:00+00:00",
+    "end_date": "2026-02-11T00:00:00+00:00"
+  },
+  "test": {
+    "rows": 2010,
+    "flood_cases": 224,
+    "non_flood_cases": 1786,
+    "threshold": 0.725,
+    "accuracy": 0.9512437810945273,
+    "balanced_accuracy": 0.8398156294992801,
+    "precision": 0.8387096774193549,
+    "recall": 0.6964285714285714,
+    "f1": 0.7609756097560976,
+    "average_precision": 0.8461952389830222,
+    "roc_auc": 0.9828514937609983,
+    "confusion_matrix_labels_0_1": [
+      [
+        1756,
+        30
+      ],
+      [
+        68,
+        156
+      ]
+    ],
+    "start_date": "2026-02-12T00:00:00+00:00",
+    "end_date": "2026-08-31T00:00:00+00:00"
+  },
+  "test_by_location": {
+    "Bahrabise": {
+      "rows": 201,
+      "flood_cases": 31,
+      "non_flood_cases": 170,
+      "threshold": 0.725,
+      "accuracy": 0.9651741293532339,
+      "balanced_accuracy": 0.9266603415559772,
+      "precision": 0.9,
+      "recall": 0.8709677419354839,
+      "f1": 0.8852459016393442,
+      "average_precision": 0.9511553654727827,
+      "roc_auc": 0.9889943074003795,
+      "confusion_matrix_labels_0_1": [
+        [
+          167,
+          3
+        ],
+        [
+          4,
+          27
+        ]
+      ]
+    },
+    "Belsot": {
+      "rows": 201,
+      "flood_cases": 17,
+      "non_flood_cases": 184,
+      "threshold": 0.725,
+      "accuracy": 0.9402985074626866,
+      "balanced_accuracy": 0.6470588235294118,
+      "precision": 1.0,
+      "recall": 0.29411764705882354,
+      "f1": 0.45454545454545453,
+      "average_precision": 0.9411718519850009,
+      "roc_auc": 0.9945652173913043,
+      "confusion_matrix_labels_0_1": [
+        [
+          184,
+          0
+        ],
+        [
+          12,
+          5
+        ]
+      ]
+    },
+    "Bhada Bridge": {
+      "rows": 201,
+      "flood_cases": 24,
+      "non_flood_cases": 177,
+      "threshold": 0.725,
+      "accuracy": 0.9751243781094527,
+      "balanced_accuracy": 0.8958333333333333,
+      "precision": 1.0,
+      "recall": 0.7916666666666666,
+      "f1": 0.8837209302325582,
+      "average_precision": 0.9983333333333332,
+      "roc_auc": 0.9997645951035782,
+      "confusion_matrix_labels_0_1": [
+        [
+          177,
+          0
+        ],
+        [
+          5,
+          19
+        ]
+      ]
+    },
+    "Chameliya/Nayalbadi": {
+      "rows": 201,
+      "flood_cases": 20,
+      "non_flood_cases": 181,
+      "threshold": 0.725,
+      "accuracy": 0.9601990049751243,
+      "balanced_accuracy": 0.9334254143646409,
+      "precision": 0.75,
+      "recall": 0.9,
+      "f1": 0.8181818181818182,
+      "average_precision": 0.7615854088292169,
+      "roc_auc": 0.9828729281767956,
+      "confusion_matrix_labels_0_1": [
+        [
+          175,
+          6
+        ],
+        [
+          2,
+          18
+        ]
+      ]
+    },
+    "Chatara": {
+      "rows": 201,
+      "flood_cases": 7,
+      "non_flood_cases": 194,
+      "threshold": 0.725,
+      "accuracy": 0.9850746268656716,
+      "balanced_accuracy": 0.8545655375552283,
+      "precision": 0.8333333333333334,
+      "recall": 0.7142857142857143,
+      "f1": 0.7692307692307693,
+      "average_precision": 0.9093537414965986,
+      "roc_auc": 0.9970544918998527,
+      "confusion_matrix_labels_0_1": [
+        [
+          193,
+          1
+        ],
+        [
+          2,
+          5
+        ]
+      ]
+    },
+    "Chisapani": {
+      "rows": 201,
+      "flood_cases": 18,
+      "non_flood_cases": 183,
+      "threshold": 0.725,
+      "accuracy": 0.9850746268656716,
+      "balanced_accuracy": 0.9667577413479053,
+      "precision": 0.8947368421052632,
+      "recall": 0.9444444444444444,
+      "f1": 0.918918918918919,
+      "average_precision": 0.9676385457603208,
+      "roc_auc": 0.9968123861566485,
+      "confusion_matrix_labels_0_1": [
+        [
+          181,
+          2
+        ],
+        [
+          1,
+          17
+        ]
+      ]
+    },
+    "Devghat": {
+      "rows": 201,
+      "flood_cases": 18,
+      "non_flood_cases": 183,
+      "threshold": 0.725,
+      "accuracy": 0.9253731343283582,
+      "balanced_accuracy": 0.8087431693989071,
+      "precision": 0.5714285714285714,
+      "recall": 0.6666666666666666,
+      "f1": 0.6153846153846154,
+      "average_precision": 0.5973169418901892,
+      "roc_auc": 0.9611414693381907,
+      "confusion_matrix_labels_0_1": [
+        [
+          174,
+          9
+        ],
+        [
+          6,
+          12
+        ]
+      ]
+    },
+    "Khokana": {
+      "rows": 201,
+      "flood_cases": 19,
+      "non_flood_cases": 182,
+      "threshold": 0.725,
+      "accuracy": 0.945273631840796,
+      "balanced_accuracy": 0.9226431463273568,
+      "precision": 0.6538461538461539,
+      "recall": 0.8947368421052632,
+      "f1": 0.7555555555555555,
+      "average_precision": 0.8799480293500566,
+      "roc_auc": 0.9856853672643147,
+      "confusion_matrix_labels_0_1": [
+        [
+          173,
+          9
+        ],
+        [
+          2,
+          17
+        ]
+      ]
+    },
+    "Kusum": {
+      "rows": 201,
+      "flood_cases": 17,
+      "non_flood_cases": 184,
+      "threshold": 0.725,
+      "accuracy": 0.9651741293532339,
+      "balanced_accuracy": 0.7941176470588236,
+      "precision": 1.0,
+      "recall": 0.5882352941176471,
+      "f1": 0.7407407407407407,
+      "average_precision": 0.9872721018231854,
+      "roc_auc": 0.9987212276214833,
+      "confusion_matrix_labels_0_1": [
+        [
+          184,
+          0
+        ],
+        [
+          7,
+          10
+        ]
+      ]
+    },
+    "Rasuwagadhi": {
+      "rows": 201,
+      "flood_cases": 53,
+      "non_flood_cases": 148,
+      "threshold": 0.725,
+      "accuracy": 0.8656716417910447,
+      "balanced_accuracy": 0.7452830188679245,
+      "precision": 1.0,
+      "recall": 0.49056603773584906,
+      "f1": 0.6582278481012658,
+      "average_precision": 0.9728728208570299,
+      "roc_auc": 0.9897373788883223,
+      "confusion_matrix_labels_0_1": [
+        [
+          148,
+          0
+        ],
+        [
+          27,
+          26
+        ]
+      ]
+    }
+  },
+  "test_by_season": {
+    "season_definition": "Northern hemisphere calendar seasons: winter Dec-Feb, spring Mar-May, summer Jun-Aug, autumn Sep-Nov.",
+    "months_present_in_test": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "coverage": {
+      "winter": {
+        "months_present": [
+          2
+        ],
+        "months_missing": [
+          12,
+          1
+        ],
+        "complete_season_coverage": false
+      },
+      "spring": {
+        "months_present": [
+          3,
+          4,
+          5
+        ],
+        "months_missing": [],
+        "complete_season_coverage": true
+      },
+      "summer": {
+        "months_present": [
+          6,
+          7,
+          8
+        ],
+        "months_missing": [],
+        "complete_season_coverage": true
+      },
+      "autumn": {
+        "months_present": [],
+        "months_missing": [
+          9,
+          10,
+          11
+        ],
+        "complete_season_coverage": false
+      }
+    },
+    "metrics": {
+      "spring": {
+        "rows": 920,
+        "flood_cases": 0,
+        "non_flood_cases": 920,
+        "threshold": 0.725,
+        "accuracy": 1.0,
+        "balanced_accuracy": null,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "average_precision": null,
+        "roc_auc": null,
+        "confusion_matrix_labels_0_1": [
+          [
+            920,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "summer": {
+        "rows": 920,
+        "flood_cases": 224,
+        "non_flood_cases": 696,
+        "threshold": 0.725,
+        "accuracy": 0.8934782608695652,
+        "balanced_accuracy": 0.8266625615763546,
+        "precision": 0.8387096774193549,
+        "recall": 0.6964285714285714,
+        "f1": 0.7609756097560976,
+        "average_precision": 0.8471760412618442,
+        "roc_auc": 0.956749025041051,
+        "confusion_matrix_labels_0_1": [
+          [
+            666,
+            30
+          ],
+          [
+            68,
+            156
+          ]
+        ]
+      },
+      "winter": {
+        "rows": 170,
+        "flood_cases": 0,
+        "non_flood_cases": 170,
+        "threshold": 0.725,
+        "accuracy": 1.0,
+        "balanced_accuracy": null,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "average_precision": null,
+        "roc_auc": null,
+        "confusion_matrix_labels_0_1": [
+          [
+            170,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    }
+  },
+  "flood_recall_consistency": {
+    "by_location": {
+      "groups_with_flood_cases": 10,
+      "minimum": 0.29411764705882354,
+      "maximum": 0.9444444444444444,
+      "range": 0.6503267973856208
+    },
+    "by_season": {
+      "groups_with_flood_cases": 1,
+      "minimum": 0.6964285714285714,
+      "maximum": 0.6964285714285714,
+      "range": 0.0
+    },
+    "note": "Recall ranges summarize the held-out test groups; groups with no flood cases are excluded."
+  },
+  "training": {
+    "rows": 9370,
+    "start_date": "2023-01-01T00:00:00+00:00",
+    "end_date": "2025-07-25T00:00:00+00:00"
+  },
+  "model_file": "backend\\models\\flood_random_forest.joblib",
+  "warning": "Metrics are based on provisional labels and are not evidence of real-world flood forecast skill."
+}

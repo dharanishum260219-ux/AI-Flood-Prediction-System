@@ -1,0 +1,24 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_PATH: /app/data/floodwatch.sqlite3
+      ALERT_API_KEY: ${ALERT_API_KEY:-}
+    ports:
+      - "8000:8000"
+    volumes:
+      - floodwatch_data:/app/data
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    environment:
+      API_PROXY_TARGET: http://backend:8000
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+volumes:
+  floodwatch_data:
