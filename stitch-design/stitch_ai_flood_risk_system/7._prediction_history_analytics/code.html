@@ -1,0 +1,373 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prediction History &amp; Analytics — HydroGuard AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'risk-low': '#15803D',
+        'on-risk-low': '#FFFFFF',
+        'risk-low-container': '#DCFCE7',
+        'on-risk-low-container': '#14532D',
+        'risk-medium': '#C2410C',
+        'on-risk-medium': '#FFFFFF',
+        'risk-medium-container': '#FFEDD5',
+        'on-risk-medium-container': '#7C2D12',
+        'risk-high': '#B91C1C',
+        'on-risk-high': '#FFFFFF',
+        'risk-high-container': '#FEE2E2',
+        'on-risk-high-container': '#7F1D1D',
+        'ice-tint': '#E7F2FF',
+        'on-ice-tint': '#004B73',
+        'navy-rail': '#0F294A',
+        'on-navy-rail': '#FFFFFF',
+        'navy-rail-muted': '#B0C8F1',
+        'light-primary': '#00142F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F294A',
+        'light-on-primary-container': '#D5E3FF',
+        'light-secondary': '#006398',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E7F2FF',
+        'light-on-secondary-container': '#004B73',
+        'light-tertiary': '#30476A',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#D5E3FF',
+        'light-on-tertiary-container': '#001B3B',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F5F7FA',
+        'light-on-background': '#1B1B1E',
+        'light-surface': '#F5F7FA',
+        'light-surface-dim': '#E0E2EB',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F0F4F8',
+        'light-surface-container': '#E7EDF4',
+        'light-surface-container-high': '#DCE4EE',
+        'light-surface-container-highest': '#D1DCE8',
+        'light-on-surface': '#181C22',
+        'light-surface-variant': '#E0E2EB',
+        'light-on-surface-variant': '#44474E',
+        'light-outline': '#74777F',
+        'light-outline-variant': '#C4C6CF',
+        'light-inverse-surface': '#0F294A',
+        'light-inverse-on-surface': '#F2F0F3',
+        'light-inverse-primary': '#B0C8F1',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'panel-slide': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-slide': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-slide': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Text:wght@500;600;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body">
+  <div class="min-h-[1024px] flex bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-light-primary/50 z-40 hidden lg:hidden" aria-hidden="true"></div>
+
+    <aside id="app-sidebar" data-collapsed="false" class="fixed inset-y-0 left-0 z-50 w-64 bg-navy-rail text-on-navy-rail min-h-[1024px] flex flex-col justify-between shrink-0 transform -translate-x-full lg:static lg:translate-x-0 transition-transform duration-panel-slide" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div>
+        <div class="h-16 px-gutter-md flex items-center justify-between border-b border-light-tertiary/40">
+          <a href="../home/HomePage.html" class="flex items-center gap-gutter-sm min-w-0">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-secondary text-light-on-secondary shrink-0">
+              <i data-lucide="waves" class="w-5 h-5" aria-hidden="true"></i>
+            </span>
+            <div class="sidebar-label min-w-0">
+              <span class="block font-headline text-title-md text-on-navy-rail leading-tight" data-design-text-token="title-md">HydroGuard AI</span>
+              <span class="block text-label-sm text-navy-rail-muted" data-design-text-token="label-sm">Early Warning System</span>
+            </div>
+          </a>
+          <button id="mobile-close-btn" type="button" aria-label="Close navigation menu" class="lg:hidden p-1.5 rounded text-navy-rail-muted hover:text-on-navy-rail">
+            <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <nav aria-label="Primary Navigation" class="p-gutter-sm flex flex-col gap-1">
+          <a href="../home/HomePage.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-navy-rail-muted hover:bg-light-tertiary/40 hover:text-on-navy-rail font-label text-label-lg transition-colors duration-state-change">
+            <i data-lucide="home" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+            <span class="sidebar-label" data-design-text-token="label-lg">Home</span>
+          </a>
+          <a href="../dashboard/MainDashboard.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-navy-rail-muted hover:bg-light-tertiary/40 hover:text-on-navy-rail font-label text-label-lg transition-colors duration-state-change">
+            <i data-lucide="layout-dashboard" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+            <span class="sidebar-label" data-design-text-token="label-lg">Main Dashboard</span>
+          </a>
+          <a href="../prediction/FloodPrediction.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-navy-rail-muted hover:bg-light-tertiary/40 hover:text-on-navy-rail font-label text-label-lg transition-colors duration-state-change">
+            <i data-lucide="brain-circuit" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+            <span class="sidebar-label" data-design-text-token="label-lg">Flood Prediction</span>
+          </a>
+          <a href="../weather/LiveWeatherMonitoring.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-navy-rail-muted hover:bg-light-tertiary/40 hover:text-on-navy-rail font-label text-label-lg transition-colors duration-state-change">
+            <i data-lucide="cloud-rain" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+            <span class="sidebar-label" data-design-text-token="label-lg">Live Weather</span>
+          </a>
+          <a href="../map/FloodRiskMap.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-navy-rail-muted hover:bg-light-tertiary/40 hover:text-on-navy-rail font-label text-label-lg transition-colors duration-state-change">
+            <i data-lucide="map-pin" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+            <span class="sidebar-label" data-design-text-token="label-lg">Flood Risk Map</span>
+          </a>
+          <a href="../alerts/EarlyWarningAlerts.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-navy-rail-muted hover:bg-light-tertiary/40 hover:text-on-navy-rail font-label text-label-lg transition-colors duration-state-change">
+            <i data-lucide="bell-ring" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+            <span class="sidebar-label" data-design-text-token="label-lg">Warnings &amp; Alerts</span>
+          </a>
+          <a href="../history/PredictionHistoryAnalytics.html" aria-current="page" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded bg-light-secondary text-light-on-secondary font-label text-label-lg">
+            <i data-lucide="history" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+            <span class="sidebar-label" data-design-text-token="label-lg">History &amp; Analytics</span>
+          </a>
+          <a href="../about/AboutPage.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-navy-rail-muted hover:bg-light-tertiary/40 hover:text-on-navy-rail font-label text-label-lg transition-colors duration-state-change">
+            <i data-lucide="info" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+            <span class="sidebar-label" data-design-text-token="label-lg">About System</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-gutter-md border-t border-light-tertiary/40">
+        <div class="sidebar-label rounded bg-light-primary/60 p-3 mb-gutter-sm">
+          <div class="flex items-center gap-2 text-label-sm text-on-navy-rail">
+            <i data-lucide="server" class="w-4 h-4 text-navy-rail-muted shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">FastAPI + XGBoost Ready</span>
+          </div>
+          <p class="font-mono text-mono-sm text-navy-rail-muted mt-1" data-design-text-token="mono-sm">SQLite History Connected</p>
+        </div>
+        <button id="sidebar-collapse-btn" type="button" class="hidden lg:flex w-full items-center justify-center gap-2 px-3 py-2 rounded bg-light-tertiary/40 text-navy-rail-muted hover:text-on-navy-rail font-label text-label-md transition-colors duration-state-change">
+          <i data-lucide="panel-left-close" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span class="sidebar-label" data-design-text-token="label-md">Collapse Sidebar</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-16 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md sticky top-0 z-30">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <button id="mobile-menu-btn" type="button" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low">
+            <i data-lucide="menu" class="w-5 h-5" aria-hidden="true"></i>
+          </button>
+          <h1 class="font-headline text-headline-sm text-light-primary truncate" data-design-text-token="headline-sm">Prediction History &amp; Analytics</h1>
+        </div>
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ice-tint text-on-ice-tint font-label text-label-sm" data-design-text-token="label-sm">
+          <i data-lucide="database" class="w-3.5 h-3.5" aria-hidden="true"></i>
+          SQLite: GET /api/v1/history
+        </span>
+      </header>
+
+      <main class="flex-1 p-gutter-md lg:p-gutter-lg max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
+        <!-- XGBoost Model Performance Metrics -->
+        <section class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md">
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md">
+            <span class="text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Model Accuracy</span>
+            <p class="font-headline text-headline-md text-light-primary tabular-nums mt-1" data-design-text-token="headline-md">94.2%</p>
+            <span class="text-body-sm text-light-on-surface-variant">Validation holdout</span>
+          </article>
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md">
+            <span class="text-label-md text-light-on-surface-variant" data-design-text-token="label-md">F1 Score</span>
+            <p class="font-headline text-headline-md text-light-secondary tabular-nums mt-1" data-design-text-token="headline-md">0.918</p>
+            <span class="text-body-sm text-light-on-surface-variant">Balanced precision/recall</span>
+          </article>
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md">
+            <span class="text-label-md text-light-on-surface-variant" data-design-text-token="label-md">ROC-AUC</span>
+            <p class="font-headline text-headline-md text-light-primary tabular-nums mt-1" data-design-text-token="headline-md">0.964</p>
+            <span class="text-body-sm text-light-on-surface-variant">XGBoost Classifier</span>
+          </article>
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md">
+            <span class="text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Logged Records</span>
+            <p class="font-headline text-headline-md text-light-primary tabular-nums mt-1" data-design-text-token="headline-md">1,284</p>
+            <span class="text-body-sm text-light-on-surface-variant">SQLite predictions.db</span>
+          </article>
+        </section>
+
+        <!-- Historical Rainfall & Flood Risk Trends -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg">
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+            <h2 class="font-headline text-headline-sm text-light-primary" data-design-text-token="headline-sm">Historical Rainfall Trend (7-Day)</h2>
+            <p class="text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Daily basin precipitation totals (mm) • Demo dataset</p>
+            <svg viewBox="0 0 460 180" class="w-full h-44" role="img" aria-label="7-day historical rainfall bar chart">
+              <line x1="36" y1="20" x2="440" y2="20" stroke="#E0E2EB" stroke-dasharray="3 3"></line>
+              <line x1="36" y1="80" x2="440" y2="80" stroke="#E0E2EB" stroke-dasharray="3 3"></line>
+              <line x1="36" y1="145" x2="440" y2="145" stroke="#C4C6CF"></line>
+              <rect x="52" y="105" width="32" height="40" rx="4" fill="#5BB8FE"></rect>
+              <rect x="108" y="90" width="32" height="55" rx="4" fill="#5BB8FE"></rect>
+              <rect x="164" y="65" width="32" height="80" rx="4" fill="#006398"></rect>
+              <rect x="220" y="75" width="32" height="70" rx="4" fill="#006398"></rect>
+              <rect x="276" y="42" width="32" height="103" rx="4" fill="#006398"></rect>
+              <rect x="332" y="30" width="32" height="115" rx="4" fill="#00142F"></rect>
+              <rect x="388" y="55" width="32" height="90" rx="4" fill="#006398"></rect>
+              <text x="68" y="164" text-anchor="middle" fill="#44474E" font-size="11" font-family="Source Code Pro">D-6</text>
+              <text x="124" y="164" text-anchor="middle" fill="#44474E" font-size="11" font-family="Source Code Pro">D-5</text>
+              <text x="180" y="164" text-anchor="middle" fill="#44474E" font-size="11" font-family="Source Code Pro">D-4</text>
+              <text x="236" y="164" text-anchor="middle" fill="#44474E" font-size="11" font-family="Source Code Pro">D-3</text>
+              <text x="292" y="164" text-anchor="middle" fill="#44474E" font-size="11" font-family="Source Code Pro">D-2</text>
+              <text x="348" y="164" text-anchor="middle" fill="#44474E" font-size="11" font-family="Source Code Pro">D-1</text>
+              <text x="404" y="164" text-anchor="middle" fill="#44474E" font-size="11" font-family="Source Code Pro">Today</text>
+            </svg>
+          </article>
+
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+            <h2 class="font-headline text-headline-sm text-light-primary" data-design-text-token="headline-sm">Flood Risk Probability Trend</h2>
+            <p class="text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Mean predicted flood probability (%) across monitored basins</p>
+            <svg viewBox="0 0 460 180" class="w-full h-44" role="img" aria-label="Flood risk probability trend line chart">
+              <line x1="36" y1="20" x2="440" y2="20" stroke="#E0E2EB" stroke-dasharray="3 3"></line>
+              <line x1="36" y1="80" x2="440" y2="80" stroke="#E0E2EB" stroke-dasharray="3 3"></line>
+              <line x1="36" y1="145" x2="440" y2="145" stroke="#C4C6CF"></line>
+              <polyline fill="none" stroke="#006398" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="68,125 124,115 180,92 236,96 292,58 348,40 404,48"></polyline>
+              <circle cx="68" cy="125" r="4" fill="#15803D"></circle>
+              <circle cx="124" cy="115" r="4" fill="#15803D"></circle>
+              <circle cx="180" cy="92" r="4" fill="#C2410C"></circle>
+              <circle cx="236" cy="96" r="4" fill="#C2410C"></circle>
+              <circle cx="292" cy="58" r="4" fill="#B91C1C"></circle>
+              <circle cx="348" cy="40" r="5" fill="#B91C1C"></circle>
+              <circle cx="404" cy="48" r="4" fill="#B91C1C"></circle>
+              <text x="68" y="164" text-anchor="middle" fill="#44474E" font-size="11" font-family="Source Code Pro">D-6</text>
+              <text x="124" y="164" text-anchor="middle" fill="#44474E" font-size="11" font-family="Source Code Pro">D-5</text>
+              <text x="180" y="164" text-anchor="middle" fill="#44474E" font-size="11" font-family="Source Code Pro">D-4</text>
+              <text x="236" y="164" text-anchor="middle" fill="#44474E" font-size="11" font-family="Source Code Pro">D-3</text>
+              <text x="292" y="164" text-anchor="middle" fill="#44474E" font-size="11" font-family="Source Code Pro">D-2</text>
+              <text x="348" y="164" text-anchor="middle" fill="#44474E" font-size="11" font-family="Source Code Pro">D-1</text>
+              <text x="404" y="164" text-anchor="middle" fill="#44474E" font-size="11" font-family="Source Code Pro">Today</text>
+            </svg>
+          </article>
+        </section>
+
+        <!-- Search, Filters & SQLite History Table -->
+        <section class="flex flex-col gap-gutter-md">
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex flex-wrap items-center gap-gutter-sm">
+            <div class="relative flex-1 min-w-[200px]">
+              <span aria-hidden="true" class="absolute left-3 top-1/2 -translate-y-1/2 text-light-on-surface-variant pointer-events-none">
+                <i data-lucide="search" class="w-4 h-4"></i>
+              </span>
+              <input type="search" aria-label="Search prediction history" placeholder="Filter by location or prediction ID..." class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest pl-9 pr-3 py-2 text-body-md text-light-on-surface placeholder:text-light-outline">
+            </div>
+            <select aria-label="Filter by risk level" class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 text-body-md">
+              <option>All Risk Levels</option>
+              <option>High Risk</option>
+              <option>Medium Risk</option>
+              <option>Low Risk</option>
+            </select>
+            <input type="date" aria-label="Filter by date" value="2026-12-10" class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 text-body-md">
+          </div>
+
+          <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Timestamp</th>
+                  <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Location</th>
+                  <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Mode</th>
+                  <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Rainfall</th>
+                  <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Probability</th>
+                  <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Result</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant">
+                <tr class="hover:bg-light-surface-container-low">
+                  <td class="px-gutter-md py-3 font-mono text-mono-sm tabular-nums text-light-on-surface-variant">2026-12-10 09:30</td>
+                  <td class="px-gutter-md py-3 text-body-md font-medium">Patna — Gandhi Ghat</td>
+                  <td class="px-gutter-md py-3 text-body-sm text-light-on-surface-variant">Live Sync</td>
+                  <td class="px-gutter-md py-3 text-body-md tabular-nums">112.4 mm</td>
+                  <td class="px-gutter-md py-3 text-body-md tabular-nums font-semibold">82.4%</td>
+                  <td class="px-gutter-md py-3"><span class="px-2.5 py-0.5 rounded-full bg-risk-high-container text-on-risk-high-container font-label text-label-sm">FLOOD • High</span></td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low">
+                  <td class="px-gutter-md py-3 font-mono text-mono-sm tabular-nums text-light-on-surface-variant">2026-12-10 09:15</td>
+                  <td class="px-gutter-md py-3 text-body-md font-medium">Guwahati — Pandu</td>
+                  <td class="px-gutter-md py-3 text-body-sm text-light-on-surface-variant">Live Sync</td>
+                  <td class="px-gutter-md py-3 text-body-md tabular-nums">68.5 mm</td>
+                  <td class="px-gutter-md py-3 text-body-md tabular-nums font-semibold">54.2%</td>
+                  <td class="px-gutter-md py-3"><span class="px-2.5 py-0.5 rounded-full bg-risk-medium-container text-on-risk-medium-container font-label text-label-sm">WATCH • Medium</span></td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low">
+                  <td class="px-gutter-md py-3 font-mono text-mono-sm tabular-nums text-light-on-surface-variant">2026-12-10 08:50</td>
+                  <td class="px-gutter-md py-3 text-body-md font-medium">Mangalore — Netravati</td>
+                  <td class="px-gutter-md py-3 text-body-sm text-light-on-surface-variant">Manual</td>
+                  <td class="px-gutter-md py-3 text-body-md tabular-nums">14.0 mm</td>
+                  <td class="px-gutter-md py-3 text-body-md tabular-nums font-semibold">12.8%</td>
+                  <td class="px-gutter-md py-3"><span class="px-2.5 py-0.5 rounded-full bg-risk-low-container text-on-risk-low-container font-label text-label-sm">NO FLOOD • Low</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const mobileOpen = document.getElementById('mobile-menu-btn');
+      const mobileClose = document.getElementById('mobile-close-btn');
+      const collapseBtn = document.getElementById('sidebar-collapse-btn');
+      if (mobileOpen) mobileOpen.addEventListener('click', () => { sidebar.classList.remove('-translate-x-full'); backdrop.classList.remove('hidden'); });
+      if (mobileClose) mobileClose.addEventListener('click', () => { sidebar.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); });
+      if (backdrop) backdrop.addEventListener('click', () => { sidebar.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); });
+      if (collapseBtn) collapseBtn.addEventListener('click', () => {
+        const c = sidebar.getAttribute('data-collapsed') === 'true';
+        sidebar.setAttribute('data-collapsed', String(!c));
+        sidebar.classList.toggle('w-64', c);
+        sidebar.classList.toggle('w-20', !c);
+        sidebar.querySelectorAll('.sidebar-label').forEach(el => el.classList.toggle('hidden', !c));
+      });
+    });
+  </script>
+
+
+</body></html>

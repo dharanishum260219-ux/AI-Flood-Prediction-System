@@ -1,0 +1,677 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flood Risk Map — HydroGuard AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'risk-low': '#15803D',
+        'on-risk-low': '#FFFFFF',
+        'risk-low-container': '#DCFCE7',
+        'on-risk-low-container': '#14532D',
+        'risk-medium': '#C2410C',
+        'on-risk-medium': '#FFFFFF',
+        'risk-medium-container': '#FFEDD5',
+        'on-risk-medium-container': '#7C2D12',
+        'risk-high': '#B91C1C',
+        'on-risk-high': '#FFFFFF',
+        'risk-high-container': '#FEE2E2',
+        'on-risk-high-container': '#7F1D1D',
+        'ice-tint': '#E7F2FF',
+        'on-ice-tint': '#004B73',
+        'navy-rail': '#0F294A',
+        'on-navy-rail': '#FFFFFF',
+        'navy-rail-muted': '#B0C8F1',
+        'light-primary': '#00142F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F294A',
+        'light-on-primary-container': '#D5E3FF',
+        'light-secondary': '#006398',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E7F2FF',
+        'light-on-secondary-container': '#004B73',
+        'light-tertiary': '#30476A',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#D5E3FF',
+        'light-on-tertiary-container': '#001B3B',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F5F7FA',
+        'light-on-background': '#1B1B1E',
+        'light-surface': '#F5F7FA',
+        'light-surface-dim': '#E0E2EB',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F0F4F8',
+        'light-surface-container': '#E7EDF4',
+        'light-surface-container-high': '#DCE4EE',
+        'light-surface-container-highest': '#D1DCE8',
+        'light-on-surface': '#181C22',
+        'light-surface-variant': '#E0E2EB',
+        'light-on-surface-variant': '#44474E',
+        'light-outline': '#74777F',
+        'light-outline-variant': '#C4C6CF',
+        'light-inverse-surface': '#0F294A',
+        'light-inverse-on-surface': '#F2F0F3',
+        'light-inverse-primary': '#B0C8F1',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'panel-slide': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-slide': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-slide': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Text:wght@500;600;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body">
+  <div class="min-h-[1024px] flex bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-light-primary/50 z-40 hidden lg:hidden" aria-hidden="true"></div>
+
+    <aside id="app-sidebar" data-collapsed="false" class="fixed inset-y-0 left-0 z-50 w-64 bg-navy-rail text-on-navy-rail min-h-[1024px] flex flex-col justify-between shrink-0 transform -translate-x-full lg:static lg:translate-x-0 transition-transform duration-panel-slide" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div>
+        <div class="h-16 px-gutter-md flex items-center justify-between border-b border-light-tertiary/40">
+          <a href="../home/HomePage.html" class="flex items-center gap-gutter-sm min-w-0">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-secondary text-light-on-secondary shrink-0">
+              <i data-lucide="waves" class="w-5 h-5" aria-hidden="true"></i>
+            </span>
+            <div class="sidebar-label min-w-0">
+              <span class="block font-headline text-title-md text-on-navy-rail leading-tight" data-design-text-token="title-md">HydroGuard AI</span>
+              <span class="block text-label-sm text-navy-rail-muted" data-design-text-token="label-sm">Early Warning System</span>
+            </div>
+          </a>
+          <button id="mobile-close-btn" type="button" aria-label="Close navigation menu" class="lg:hidden p-1.5 rounded text-navy-rail-muted hover:text-on-navy-rail">
+            <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <nav aria-label="Primary Navigation" class="p-gutter-sm flex flex-col gap-1">
+          <a href="../home/HomePage.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-navy-rail-muted hover:bg-light-tertiary/40 hover:text-on-navy-rail font-label text-label-lg transition-colors duration-state-change">
+            <i data-lucide="home" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+            <span class="sidebar-label" data-design-text-token="label-lg">Home</span>
+          </a>
+          <a href="../dashboard/MainDashboard.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-navy-rail-muted hover:bg-light-tertiary/40 hover:text-on-navy-rail font-label text-label-lg transition-colors duration-state-change">
+            <i data-lucide="layout-dashboard" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+            <span class="sidebar-label" data-design-text-token="label-lg">Main Dashboard</span>
+          </a>
+          <a href="../prediction/FloodPrediction.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-navy-rail-muted hover:bg-light-tertiary/40 hover:text-on-navy-rail font-label text-label-lg transition-colors duration-state-change">
+            <i data-lucide="brain-circuit" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+            <span class="sidebar-label" data-design-text-token="label-lg">Flood Prediction</span>
+          </a>
+          <a href="../weather/LiveWeatherMonitoring.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-navy-rail-muted hover:bg-light-tertiary/40 hover:text-on-navy-rail font-label text-label-lg transition-colors duration-state-change">
+            <i data-lucide="cloud-rain" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+            <span class="sidebar-label" data-design-text-token="label-lg">Live Weather</span>
+          </a>
+          <a href="../map/FloodRiskMap.html" aria-current="page" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded bg-light-secondary text-light-on-secondary font-label text-label-lg">
+            <i data-lucide="map-pin" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+            <span class="sidebar-label" data-design-text-token="label-lg">Flood Risk Map</span>
+          </a>
+          <a href="../alerts/EarlyWarningAlerts.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-navy-rail-muted hover:bg-light-tertiary/40 hover:text-on-navy-rail font-label text-label-lg transition-colors duration-state-change">
+            <i data-lucide="bell-ring" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+            <span class="sidebar-label" data-design-text-token="label-lg">Warnings &amp; Alerts</span>
+          </a>
+          <a href="../history/PredictionHistoryAnalytics.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-navy-rail-muted hover:bg-light-tertiary/40 hover:text-on-navy-rail font-label text-label-lg transition-colors duration-state-change">
+            <i data-lucide="history" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+            <span class="sidebar-label" data-design-text-token="label-lg">History &amp; Analytics</span>
+          </a>
+          <a href="../about/AboutPage.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-navy-rail-muted hover:bg-light-tertiary/40 hover:text-on-navy-rail font-label text-label-lg transition-colors duration-state-change">
+            <i data-lucide="info" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+            <span class="sidebar-label" data-design-text-token="label-lg">About System</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-gutter-md border-t border-light-tertiary/40">
+        <div class="sidebar-label rounded bg-light-primary/60 p-3 mb-gutter-sm">
+          <div class="flex items-center gap-2 text-label-sm text-on-navy-rail">
+            <i data-lucide="server" class="w-4 h-4 text-navy-rail-muted shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">FastAPI + XGBoost Ready</span>
+          </div>
+          <p class="font-mono text-mono-sm text-navy-rail-muted mt-1" data-design-text-token="mono-sm">SQLite History Connected</p>
+        </div>
+        <button id="sidebar-collapse-btn" type="button" class="hidden lg:flex w-full items-center justify-center gap-2 px-3 py-2 rounded bg-light-tertiary/40 text-navy-rail-muted hover:text-on-navy-rail font-label text-label-md transition-colors duration-state-change">
+          <i data-lucide="panel-left-close" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span class="sidebar-label" data-design-text-token="label-md">Collapse Sidebar</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-16 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md sticky top-0 z-30">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <button id="mobile-menu-btn" type="button" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low">
+            <i data-lucide="menu" class="w-5 h-5" aria-hidden="true"></i>
+          </button>
+          <h1 class="font-headline text-headline-sm text-light-primary truncate" data-design-text-token="headline-sm">Flood Risk Map</h1>
+        </div>
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ice-tint text-on-ice-tint font-label text-label-sm" data-design-text-token="label-sm">
+            <i data-lucide="map" class="w-3.5 h-3.5" aria-hidden="true"></i>
+            Leaflet / GeoJSON Ready
+          </span>
+        </div>
+      </header>
+
+      <main class="flex-1 p-gutter-md lg:p-gutter-lg max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
+        <!-- Search, Location Selector & Risk Filter Bar -->
+        <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex flex-col xl:flex-row xl:items-center justify-between gap-gutter-md">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm flex-1">
+            <div class="relative flex-1 max-w-xs">
+              <span aria-hidden="true" class="absolute left-3 top-1/2 -translate-y-1/2 text-light-on-surface-variant pointer-events-none">
+                <i data-lucide="search" class="w-4 h-4"></i>
+              </span>
+              <input id="map-search" type="search" aria-label="Search map location" placeholder="Search district or station..." class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest pl-9 pr-3 py-2 text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-secondary focus:ring-2 focus:ring-light-secondary-container">
+            </div>
+
+            <select id="map-location-select" aria-label="Select location on 3D map" class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 text-body-md text-light-on-surface focus:border-light-secondary focus:ring-2 focus:ring-light-secondary-container">
+              <option value="patna" selected>Patna — Gandhi Ghat (High Risk)</option>
+              <option value="dibrugarh">Dibrugarh — Assam (High Risk)</option>
+              <option value="guwahati">Guwahati — Pandu (Medium Risk)</option>
+              <option value="chennai">Chennai — Adyar (Medium Risk)</option>
+              <option value="mangalore">Mangalore — Netravati (Low Risk)</option>
+              <option value="nashik">Nashik — Godavari (Low Risk)</option>
+            </select>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Filter map markers by risk level">
+            <button type="button" data-risk-filter="all" class="risk-filter-btn px-3 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm transition-colors duration-state-change">All (6)</button>
+            <button type="button" data-risk-filter="low" class="risk-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-risk-low-container text-on-risk-low-container font-label text-label-sm hover:opacity-90 transition-opacity">
+              <span class="w-2.5 h-2.5 rounded-full bg-risk-low inline-block"></span>
+              Low Risk
+            </button>
+            <button type="button" data-risk-filter="medium" class="risk-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-risk-medium-container text-on-risk-medium-container font-label text-label-sm hover:opacity-90 transition-opacity">
+              <span class="w-2.5 h-2.5 rounded-full bg-risk-medium inline-block"></span>
+              Medium Risk
+            </button>
+            <button type="button" data-risk-filter="high" class="risk-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-risk-high-container text-on-risk-high-container font-label text-label-sm hover:opacity-90 transition-opacity">
+              <span class="w-2.5 h-2.5 rounded-full bg-risk-high inline-block"></span>
+              High Risk
+            </button>
+          </div>
+        </section>
+
+        <!-- 3D Map + Location Info Split -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+          <!-- Interactive 3D Geographical Map Canvas -->
+          <div class="lg:col-span-8 bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col">
+            <div class="px-gutter-md py-3 bg-light-surface-container-low border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-label text-label-md text-light-primary" data-design-text-token="label-md">3D Flood Basin Terrain Map</span>
+                <span class="px-2 py-0.5 rounded-full bg-ice-tint text-on-ice-tint font-label text-label-sm" data-design-text-token="label-sm">DEMO 3D TERRAIN</span>
+                <span class="inline-flex items-center gap-1.5 text-label-sm text-light-on-surface-variant ml-1">
+                  <span class="w-3 h-3 rounded-sm bg-light-secondary inline-block"></span>
+                  Flood-Prone Area (Blue)
+                </span>
+              </div>
+              <div class="flex items-center gap-1">
+                <button id="rotate-left-btn" type="button" aria-label="Rotate 3D map left" class="w-8 h-8 inline-flex items-center justify-center rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container">
+                  <i data-lucide="rotate-ccw" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+                <button id="rotate-right-btn" type="button" aria-label="Rotate 3D map right" class="w-8 h-8 inline-flex items-center justify-center rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container">
+                  <i data-lucide="rotate-cw" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+                <button id="zoom-in-btn" type="button" aria-label="Zoom in 3D map" class="w-8 h-8 inline-flex items-center justify-center rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container">
+                  <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+                <button id="zoom-out-btn" type="button" aria-label="Zoom out 3D map" class="w-8 h-8 inline-flex items-center justify-center rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container">
+                  <i data-lucide="minus" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+                <button id="zoom-reset-btn" type="button" aria-label="Reset 3D map view" class="px-2.5 h-8 inline-flex items-center justify-center rounded border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-sm text-light-on-surface hover:bg-light-surface-container">
+                  Reset
+                </button>
+              </div>
+            </div>
+
+            <div class="relative flex-1 min-h-[440px] bg-light-surface-container-low overflow-hidden select-none">
+              <canvas id="flood-3d-canvas" class="w-full h-[440px] block cursor-grab active:cursor-grabbing" aria-label="Interactive 3D flood risk terrain map showing blue flood-prone areas and location markers"></canvas>
+
+              <!-- Interactive Hint Overlay -->
+              <div class="absolute bottom-3 left-3 px-3 py-1.5 rounded bg-light-surface-container-lowest/95 border border-light-outline-variant flex items-center gap-3 text-label-sm text-light-on-surface-variant pointer-events-none">
+                <span>Drag to orbit 3D terrain</span>
+                <span class="text-light-outline-variant">|</span>
+                <span>Click marker to inspect</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Selected Location Information Panel -->
+          <aside class="lg:col-span-4 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-start justify-between gap-2 border-b border-light-outline-variant pb-gutter-sm">
+                <div class="min-w-0">
+                  <span class="text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Selected Location</span>
+                  <h2 id="map-loc-name" class="font-headline text-headline-sm text-light-primary mt-0.5" data-design-text-token="headline-sm">Patna — Gandhi Ghat</h2>
+                  <p id="map-loc-coords" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">25.6197° N, 85.1712° E</p>
+                </div>
+                <span id="map-loc-badge" class="shrink-0 px-2.5 py-1 rounded-full bg-risk-high-container text-on-risk-high-container font-label text-label-sm" data-design-text-token="label-sm">High Risk</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <div class="p-3 rounded bg-light-surface-container-low">
+                  <span class="block text-label-sm text-light-on-surface-variant">Rainfall (24h)</span>
+                  <span id="map-loc-rain" class="block font-headline text-headline-sm text-light-primary tabular-nums mt-0.5">112.4 mm</span>
+                </div>
+                <div class="p-3 rounded bg-light-surface-container-low">
+                  <span class="block text-label-sm text-light-on-surface-variant">River Level</span>
+                  <span id="map-loc-river" class="block font-headline text-headline-sm text-light-primary tabular-nums mt-0.5">49.2 m</span>
+                </div>
+                <div class="p-3 rounded bg-light-surface-container-low">
+                  <span class="block text-label-sm text-light-on-surface-variant">Flood Probability</span>
+                  <span id="map-loc-prob" class="block font-headline text-headline-sm text-light-primary tabular-nums mt-0.5">82.4%</span>
+                </div>
+                <div class="p-3 rounded bg-light-surface-container-low">
+                  <span class="block text-label-sm text-light-on-surface-variant">Danger Mark</span>
+                  <span id="map-loc-danger" class="block font-headline text-headline-sm text-light-on-surface-variant tabular-nums mt-0.5">48.6 m</span>
+                </div>
+              </div>
+
+              <div class="p-3 rounded bg-light-surface-container-low border border-light-outline-variant">
+                <span class="block font-label text-label-sm text-light-primary mb-1">Advisory Summary</span>
+                <p id="map-loc-note" class="text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+                  River gauge is 0.6 m above danger mark. Immediate embankment patrol and low-lying ward advisories recommended.
+                </p>
+              </div>
+            </div>
+
+            <a href="../prediction/FloodPrediction.html" class="inline-flex items-center justify-center gap-2 px-gutter-md py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
+              <i data-lucide="brain-circuit" class="w-4 h-4" aria-hidden="true"></i>
+              <span>Run Prediction for Station</span>
+            </a>
+          </aside>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const mobileOpen = document.getElementById('mobile-menu-btn');
+      const mobileClose = document.getElementById('mobile-close-btn');
+      const collapseBtn = document.getElementById('sidebar-collapse-btn');
+      if (mobileOpen) mobileOpen.addEventListener('click', () => { sidebar.classList.remove('-translate-x-full'); backdrop.classList.remove('hidden'); });
+      if (mobileClose) mobileClose.addEventListener('click', () => { sidebar.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); });
+      if (backdrop) backdrop.addEventListener('click', () => { sidebar.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); });
+      if (collapseBtn) collapseBtn.addEventListener('click', () => {
+        const c = sidebar.getAttribute('data-collapsed') === 'true';
+        sidebar.setAttribute('data-collapsed', String(!c));
+        sidebar.classList.toggle('w-64', c);
+        sidebar.classList.toggle('w-20', !c);
+        sidebar.querySelectorAll('.sidebar-label').forEach(el => el.classList.toggle('hidden', !c));
+      });
+
+      const stations = {
+        patna: { id: 'patna', name: 'Patna — Gandhi Ghat', coords: '25.6197° N, 85.1712° E', risk: 'high', riskLabel: 'High Risk', cls: 'bg-risk-high-container text-on-risk-high-container', color: '#B91C1C', rain: '112.4 mm', river: '49.2 m', prob: '82.4%', danger: '48.6 m', note: 'River gauge is 0.6 m above danger mark. Immediate embankment patrol and low-lying ward advisories recommended.', gx: -4.2, gz: -0.4, search: 'patna gandhi ghat bihar ganga' },
+        dibrugarh: { id: 'dibrugarh', name: 'Dibrugarh — Assam', coords: '27.4728° N, 94.9120° E', risk: 'high', riskLabel: 'High Risk', cls: 'bg-risk-high-container text-on-risk-high-container', color: '#B91C1C', rain: '126.0 mm', river: '105.9 m', prob: '86.1%', danger: '105.7 m', note: 'Brahmaputra upstream discharge surging. Alert riverine ferries and low-lying panchayats.', gx: 6.0, gz: -1.6, search: 'dibrugarh assam brahmaputra' },
+        guwahati: { id: 'guwahati', name: 'Guwahati — Pandu', coords: '26.1714° N, 91.6815° E', risk: 'medium', riskLabel: 'Medium Risk', cls: 'bg-risk-medium-container text-on-risk-medium-container', color: '#C2410C', rain: '68.5 mm', river: '46.1 m', prob: '54.2%', danger: '47.5 m', note: 'Moderate to heavy upstream rainfall. Municipal pumps on standby.', gx: 2.1, gz: 0.3, search: 'guwahati pandu assam brahmaputra' },
+        chennai: { id: 'chennai', name: 'Chennai — Adyar', coords: '13.0068° N, 80.2570° E', risk: 'medium', riskLabel: 'Medium Risk', cls: 'bg-risk-medium-container text-on-risk-medium-container', color: '#C2410C', rain: '42.6 mm', river: '3.9 m', prob: '41.0%', danger: '4.5 m', note: 'Estuary discharge elevated during high tide window.', gx: 5.2, gz: 4.1, search: 'chennai adyar tamil nadu' },
+        mangalore: { id: 'mangalore', name: 'Mangalore — Netravati', coords: '12.8698° N, 74.8430° E', risk: 'low', riskLabel: 'Low Risk', cls: 'bg-risk-low-container text-on-risk-low-container', color: '#15803D', rain: '14.0 mm', river: '2.4 m', prob: '12.8%', danger: '6.0 m', note: 'All sensors within normal seasonal bounds.', gx: -6.2, gz: 4.5, search: 'mangalore netravati karnataka coastal' },
+        nashik: { id: 'nashik', name: 'Nashik — Godavari', coords: '19.9975° N, 73.7898° E', risk: 'low', riskLabel: 'Low Risk', cls: 'bg-risk-low-container text-on-risk-low-container', color: '#15803D', rain: '18.2 mm', river: '3.1 m', prob: '16.4%', danger: '6.8 m', note: 'Normal reservoir release; no downstream flood threat.', gx: -0.6, gz: 4.6, search: 'nashik godavari maharashtra' }
+      };
+
+      let selectedId = 'patna';
+      let activeRisk = 'all';
+      let searchTerm = '';
+      let yaw = -0.58;
+      let pitch = 0.56;
+      let zoom = 1.0;
+
+      function updateInfoPanel(id) {
+        const d = stations[id];
+        if (!d) return;
+        selectedId = id;
+        document.getElementById('map-location-select').value = id;
+        document.getElementById('map-loc-name').textContent = d.name;
+        document.getElementById('map-loc-coords').textContent = d.coords;
+        document.getElementById('map-loc-rain').textContent = d.rain;
+        document.getElementById('map-loc-river').textContent = d.river;
+        document.getElementById('map-loc-prob').textContent = d.prob;
+        document.getElementById('map-loc-danger').textContent = d.danger;
+        document.getElementById('map-loc-note').textContent = d.note;
+        const b = document.getElementById('map-loc-badge');
+        b.className = 'shrink-0 px-2.5 py-1 rounded-full font-label text-label-sm ' + d.cls;
+        b.textContent = d.riskLabel;
+        render3DMap();
+      }
+
+      // 3D Terrain Elevation & Flood-Prone Basin Model
+      // Returns { y: terrainHeight, floodDepth: 0..1 }
+      function sampleTerrain(x, z) {
+        // River valley winds through z ≈ 0.8 * sin(x * 0.35)
+        const riverCenterZ = 0.9 * Math.sin(x * 0.32);
+        const distRiver = Math.abs(z - riverCenterZ);
+        // Flood-prone basins around river channel + coastal estuary near Chennai (x=5.2, z=4.1)
+        const distChennai = Math.hypot(x - 5.2, z - 4.1);
+        const isRiverFloodZone = distRiver < 1.85;
+        const isCoastalFloodZone = distChennai < 1.9;
+
+        let h = 0.8 + 0.55 * Math.sin(x * 0.45) * Math.cos(z * 0.45) + 0.25 * Math.cos(x * 0.25 + z * 0.3);
+        if (z > 2.8 && x < 2) h += 1.1; // Higher upland terrain (non-flood)
+        if (z < -2.8) h += 1.2; // Northern ridge (non-flood)
+
+        let floodDepth = 0;
+        if (isRiverFloodZone) {
+          h = Math.min(h, 0.25);
+          floodDepth = Math.max(0.25, 1.0 - distRiver / 1.85);
+        } else if (isCoastalFloodZone) {
+          h = Math.min(h, 0.35);
+          floodDepth = Math.max(0.2, 0.85 - distChennai / 2.1);
+        }
+        return { y: h, floodDepth };
+      }
+
+      const canvas = document.getElementById('flood-3d-canvas');
+      const ctx = canvas.getContext('2d');
+      let projectedMarkers = [];
+
+      function project3D(x, y, z, w, h) {
+        const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+        const x1 = x * cosY - z * sinY;
+        const z1 = x * sinY + z * cosY;
+        const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+        const y2 = y * cosP - z1 * sinP;
+        const z2 = y * sinP + z1 * cosP;
+        const fov = 480 * zoom;
+        const camDist = 22;
+        const scale = fov / (camDist + z2);
+        return {
+          sx: w * 0.5 + x1 * scale,
+          sy: h * 0.54 - y2 * scale,
+          depth: z2,
+          scale
+        };
+      }
+
+      function render3DMap() {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const w = rect.width || 760;
+        const h = rect.height || 440;
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        // Subtle background
+        ctx.fillStyle = '#F0F4F8';
+        ctx.fillRect(0, 0, w, h);
+
+        // Build 3D terrain quads
+        const cols = 24, rows = 18;
+        const minX = -8, maxX = 8, minZ = -6, maxZ = 6;
+        const dx = (maxX - minX) / cols;
+        const dz = (maxZ - minZ) / rows;
+
+        const quads = [];
+        for (let i = 0; i < cols; i++) {
+          for (let j = 0; j < rows; j++) {
+            const x0 = minX + i * dx, x1 = x0 + dx;
+            const z0 = minZ + j * dz, z1 = z0 + dz;
+            const t00 = sampleTerrain(x0, z0);
+            const t10 = sampleTerrain(x1, z0);
+            const t11 = sampleTerrain(x1, z1);
+            const t01 = sampleTerrain(x0, z1);
+            const p00 = project3D(x0, t00.y, z0, w, h);
+            const p10 = project3D(x1, t10.y, z0, w, h);
+            const p11 = project3D(x1, t11.y, z1, w, h);
+            const p01 = project3D(x0, t01.y, z1, w, h);
+            const avgDepth = (p00.depth + p10.depth + p11.depth + p01.depth) * 0.25;
+            const avgFlood = (t00.floodDepth + t10.floodDepth + t11.floodDepth + t01.floodDepth) * 0.25;
+            const avgY = (t00.y + t10.y + t11.y + t01.y) * 0.25;
+            quads.push({ pts: [p00, p10, p11, p01], avgDepth, avgFlood, avgY });
+          }
+        }
+
+        // Painter's algorithm sort (back to front)
+        quads.sort((a, b) => b.avgDepth - a.avgDepth);
+
+        for (const q of quads) {
+          ctx.beginPath();
+          ctx.moveTo(q.pts[0].sx, q.pts[0].sy);
+          ctx.lineTo(q.pts[1].sx, q.pts[1].sy);
+          ctx.lineTo(q.pts[2].sx, q.pts[2].sy);
+          ctx.lineTo(q.pts[3].sx, q.pts[3].sy);
+          ctx.closePath();
+
+          if (q.avgFlood > 0.12) {
+            // Flood-prone area in blue shades
+            if (q.avgFlood > 0.65) {
+              ctx.fillStyle = '#0284C7';
+              ctx.strokeStyle = '#0369A1';
+            } else if (q.avgFlood > 0.35) {
+              ctx.fillStyle = '#38BDF8';
+              ctx.strokeStyle = '#0284C7';
+            } else {
+              ctx.fillStyle = '#93CCFF';
+              ctx.strokeStyle = '#5BB8FE';
+            }
+          } else {
+            // Non-flood-prone terrain remains neutral light-mode surface
+            if (q.avgY > 1.45) {
+              ctx.fillStyle = '#DCE4EE';
+            } else if (q.avgY > 0.9) {
+              ctx.fillStyle = '#E7EDF4';
+            } else {
+              ctx.fillStyle = '#F0F4F8';
+            }
+            ctx.strokeStyle = '#CBD5E1';
+          }
+          ctx.lineWidth = 0.8;
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Draw 3D Location Markers
+        projectedMarkers = [];
+        const visibleStations = Object.values(stations).filter(st => {
+          const matchRisk = activeRisk === 'all' || st.risk === activeRisk;
+          const matchSearch = !searchTerm || st.search.includes(searchTerm);
+          return matchRisk && matchSearch;
+        });
+
+        // Sort markers back to front
+        const markerList = visibleStations.map(st => {
+          const terrain = sampleTerrain(st.gx, st.gz);
+          const base = project3D(st.gx, terrain.y, st.gz, w, h);
+          const isSelected = st.id === selectedId;
+          const pinHeight = isSelected ? 2.4 : 1.5;
+          const top = project3D(st.gx, terrain.y + pinHeight, st.gz, w, h);
+          return { st, base, top, isSelected };
+        }).sort((a, b) => b.base.depth - a.base.depth);
+
+        for (const m of markerList) {
+          const { st, base, top, isSelected } = m;
+
+          // Selected location ground beacon ring
+          if (isSelected) {
+            ctx.beginPath();
+            ctx.ellipse(base.sx, base.sy, 22, 11, 0, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(0, 20, 47, 0.14)';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#00142F';
+            ctx.stroke();
+          }
+
+          // 3D Vertical Stem
+          ctx.beginPath();
+          ctx.moveTo(base.sx, base.sy);
+          ctx.lineTo(top.sx, top.sy);
+          ctx.strokeStyle = isSelected ? '#00142F' : '#44474E';
+          ctx.lineWidth = isSelected ? 3 : 2;
+          ctx.stroke();
+
+          // Ground shadow dot
+          ctx.beginPath();
+          ctx.arc(base.sx, base.sy, isSelected ? 4.5 : 3, 0, Math.PI * 2);
+          ctx.fillStyle = '#00142F';
+          ctx.fill();
+
+          // Marker Head
+          const r = isSelected ? 10 : 7.5;
+          ctx.beginPath();
+          ctx.arc(top.sx, top.sy, r, 0, Math.PI * 2);
+          ctx.fillStyle = st.color;
+          ctx.fill();
+          ctx.lineWidth = isSelected ? 3 : 2;
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.stroke();
+
+          // Label Pill
+          ctx.font = (isSelected ? '700 12px ' : '600 11px ') + '"Instrument Sans", sans-serif';
+          const labelText = st.name;
+          const tw = ctx.measureText(labelText).width;
+          const px = top.sx - tw / 2 - 8;
+          const py = top.sy - r - 24;
+          const pw = tw + 16;
+          const ph = 20;
+
+          ctx.fillStyle = isSelected ? '#00142F' : 'rgba(255, 255, 255, 0.94)';
+          ctx.strokeStyle = isSelected ? '#00142F' : '#C4C6CF';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(px, py, pw, ph, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = isSelected ? '#FFFFFF' : '#181C22';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(labelText, top.sx, py + ph / 2);
+
+          projectedMarkers.push({ id: st.id, x: top.sx, y: top.sy, r: r + 8 });
+        }
+      }
+
+      // Drag to orbit 3D map & click marker to select
+      let isDragging = false, dragMoved = false, lastX = 0, lastY = 0;
+      canvas.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        dragMoved = false;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        if (Math.abs(dx) > 2 || Math.abs(dy) > 2) dragMoved = true;
+        yaw += dx * 0.008;
+        pitch = Math.max(0.22, Math.min(1.15, pitch + dy * 0.006));
+        lastX = e.clientX;
+        lastY = e.clientY;
+        render3DMap();
+      });
+      canvas.addEventListener('pointerup', (e) => {
+        if (!dragMoved) {
+          const rect = canvas.getBoundingClientRect();
+          const cx = e.clientX - rect.left;
+          const cy = e.clientY - rect.top;
+          for (const m of projectedMarkers) {
+            if (Math.hypot(cx - m.x, cy - m.y) <= m.r + 10) {
+              updateInfoPanel(m.id);
+              break;
+            }
+          }
+        }
+        isDragging = false;
+      });
+
+      document.getElementById('map-location-select').addEventListener('change', (e) => {
+        updateInfoPanel(e.target.value);
+      });
+
+      document.getElementById('map-search').addEventListener('input', (e) => {
+        searchTerm = e.target.value.trim().toLowerCase();
+        const firstMatch = Object.values(stations).find(st => !searchTerm || st.search.includes(searchTerm));
+        if (firstMatch && searchTerm) {
+          selectedId = firstMatch.id;
+          updateInfoPanel(firstMatch.id);
+        } else {
+          render3DMap();
+        }
+      });
+
+      document.querySelectorAll('.risk-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeRisk = btn.getAttribute('data-risk-filter');
+          render3DMap();
+        });
+      });
+
+      document.getElementById('rotate-left-btn').addEventListener('click', () => { yaw -= 0.25; render3DMap(); });
+      document.getElementById('rotate-right-btn').addEventListener('click', () => { yaw += 0.25; render3DMap(); });
+      document.getElementById('zoom-in-btn').addEventListener('click', () => { zoom = Math.min(1.6, zoom + 0.15); render3DMap(); });
+      document.getElementById('zoom-out-btn').addEventListener('click', () => { zoom = Math.max(0.7, zoom - 0.15); render3DMap(); });
+      document.getElementById('zoom-reset-btn').addEventListener('click', () => { yaw = -0.58; pitch = 0.56; zoom = 1.0; render3DMap(); });
+
+      window.addEventListener('resize', render3DMap);
+      render3DMap();
+    });
+  </script>
+
+
+</body></html>
