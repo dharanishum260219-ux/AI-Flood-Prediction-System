@@ -1,40 +1,31 @@
 .venv/
-backend/venv/
 __pycache__/
 *.py[cod]
 node_modules/
 frontend/dist/
 .env
-data/floodwatch.sqlite3
-data/raw/flood_data.csv
 ml/models/*.joblib
 
-# Node.js dependencies
-node_modules/
+# Build output and local caches
 dist/
 .vite/
+.pytest_cache/
 
 # Python virtual environment
 venv/
-.venv/
 env/
 
 # Python cache
-__pycache__/
-*.pyc
-.pytest_cache/
+*.py[cod]
 
 # API keys and secrets
-.env
 .env.*
 !.env.example
 
-# Local databases
+# Local databases and logs
 *.db
 *.sqlite
 *.sqlite3
-
-# Log files
 *.log
 
 # Editor settings

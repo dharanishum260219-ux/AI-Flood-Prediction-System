@@ -4,12 +4,12 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     environment:
-      DATABASE_PATH: /app/data/floodwatch.sqlite3
+      DATABASE_PATH: /app/runtime/floodwatch.sqlite3
       ALERT_API_KEY: ${ALERT_API_KEY:-}
     ports:
       - "8000:8000"
     volumes:
-      - floodwatch_data:/app/data
+      - floodwatch_data:/app/runtime
   frontend:
     build:
       context: .

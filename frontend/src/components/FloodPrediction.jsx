@@ -145,7 +145,7 @@ export default function FloodPrediction({ location, weather, rainfall, modelRead
     </form>
     {result && <div className="prediction-result" role="status">
       <div className="result-head"><span>PREDICTION · PROVISIONAL LABELS</span><b>NOT AN ALERT</b></div>
-      <div className="result-main"><div><strong>{riskName}</strong><p>Binary result: {result.floodOutcome === 1 ? 'Flood class' : 'No flood class'}. This is not a validated forecast.</p></div><b className="percent">{(result.floodProbability * 100).toFixed(1)}<small>%</small></b></div>
+      <div className="result-main"><div><strong className={`risk-result-badge risk-${result.floodRiskLevel}`}>{riskName}</strong><p>Flood outcome: <b>{result.floodOutcome === 1 ? 'Flood (1)' : 'No Flood (0)'}</b>. This is not a validated forecast.</p></div><b className="percent">{(result.floodProbability * 100).toFixed(1)}<small>%</small></b></div>
       <div className="prediction-meta"><span>Risk class: {result.floodRiskLevel}</span><span>{dischargeTestSample ? `Test discharge input: ${dischargeTestSample.value} m³/s (${dischargeTestSample.percentile})` : result.provenance?.dataSource}</span></div>
     </div>}
   </article>;

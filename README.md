@@ -1,181 +1,188 @@
-# FloodWatch
+# AI-Based Flood Risk Prediction and Early Warning System
 
-FloodWatch is a demonstration flood monitoring dashboard for exploring rainfall, weather, river availability, flood risk predictions, historical charts, and dashboard alerts for locations in the bundled dataset. It combines a React and Vite frontend with a FastAPI backend, SQLite persistence, and pre-trained Random Forest models.
+FloodWatch is a research dashboard built with React and Vite, FastAPI, SQLite, and bundled Random Forest models. It displays locations, weather, rainfall, river data availability, predictions, saved history, and dashboard notices.
 
-> **Important:** This is a research and software demonstration, not an operational flood forecasting or warning system. Its labels are provisional and predictions use same-day measurements. Do not use predictions or dashboard alerts for emergency decisions. Alert delivery is dashboard-only; email and SMS are not configured.
+> **Research prototype:** Model labels are provisional and predictions use same-day measurements. They are not validated forecasts, official warnings, or emergency guidance. Follow official local authorities. No live river gauge feed or email/SMS delivery is configured.
 
-## Features
+## Project structure
 
-- Dashboard with location search, map, weather, rainfall and river information.
-- Binary flood probability and three-level risk predictions.
-- Prediction history, time-series charts, and threshold-triggered dashboard notifications.
-- FastAPI endpoints documented through Swagger UI and an OpenAPI contract.
-- SQLite storage for locations, predictions, observations, and alerts.
-- Docker Compose configuration for running the frontend and backend together.
+    backend/
+      api/                 FastAPI routes: health, locations, weather, rainfall, river, prediction, history, alerts
+      app/main.py          FastAPI app, CORS, model loading, OpenAPI setup
+      database/            SQLite schema, connections, persistence
+      models/              Binary and three-class Random Forest artifacts and metrics
+      schemas/             Pydantic request/response models
+      services/            Open-Meteo client, history, dashboard alert logic
+      main.py              Uvicorn compatibility entry point
+    data/
+      raw/flood_data.csv   Bundled station/river demonstration observations
+      processed/           Cleaned data, features, labels, preprocessing reports
+      splits/              Chronological training, validation, and test CSV data
+    docs/                  Architecture notes
+    frontend/
+      src/components/      Dashboard cards, map, prediction form, history, alerts, charts
+      src/pages/            React app and dashboard
+      src/services/api.js  Centralized Axios API client
+      vite.config.js       Vite server and FastAPI proxy
+      .env.example         Frontend environment example
+    ml/                    Data preparation, splitting, training, evaluation utilities
+    tests/                 API, OpenAPI, database, model, and integration tests
+    docker-compose.yml     Frontend/backend containers
+    requirements-dev.txt   Backend and test dependencies
 
-## Project layout
+## Request flow
 
-```text
-backend/       FastAPI application, API routes, services, SQLite, and model artifacts
-data/          Processed dataset and chronological train/validation/test splits
-docs/          Architecture notes
-frontend/      React dashboard and Vite configuration
-ml/            Data preparation, splitting, training, evaluation, and prediction utilities
-tests/         API, data, model, and frontend/backend flow tests
-docker-compose.yml
-```
+React calls the centralized Axios client using VITE_API_BASE_URL (default /api). Vite forwards /api requests to FastAPI at http://127.0.0.1:8000. FastAPI validates request data with Pydantic, calls Open-Meteo for weather and rainfall, reads stations and demonstration river data from the bundled CSV, runs the trained Random Forest models, and stores observations and predictions in SQLite. The dashboard reads prediction history, alerts, and chart history from the API.
+
+Local addresses: Vite at http://localhost:5173; FastAPI at http://127.0.0.1:8000. CORS permits both localhost:5173 and 127.0.0.1:5173 for direct browser requests.
 
 ## System architecture
 
-The system has three main parts: the browser dashboard, the FastAPI service, and its data sources and SQLite store. The browser sends API requests through the Vite `/api` proxy during local development. The backend combines live weather provider responses with bundled location and river dataset records, runs the trained models for predictions, and stores observations and results for the dashboard's history views.
+The browser reaches FastAPI through the Vite development proxy. FastAPI reads the bundled station data, requests weather and rainfall from Open-Meteo, runs the two Random Forest artifacts for predictions, and stores observations, predictions, history, and dashboard alerts in SQLite.
 
 ```mermaid
 flowchart TB
     User([User]) --> UI[React dashboard<br/>Vite :5173]
-    UI -->|Axios requests /api| Proxy[Vite development proxy]
-    Proxy -->|HTTP| API[FastAPI application<br/>:8000]
-
-    subgraph Sources[Data sources]
+    UI -->|Axios /api requests| Proxy[Vite development proxy]
+    Proxy -->|HTTP| API[FastAPI<br/>127.0.0.1:8000]
+    subgraph Sources[Data and model sources]
         Forecast[Open-Meteo Forecast API]
         Archive[Open-Meteo Historical API]
-        Dataset[Bundled processed location and river dataset]
-        Models[Bundled Random Forest models<br/>binary + three-class]
+        Dataset[Bundled station and river CSV]
+        Models[Binary and three-class<br/>Random Forest artifacts]
     end
-
-    API -->|weather and forecast rainfall| Forecast
-    API -->|historical rainfall| Archive
-    API -->|location and river records| Dataset
-    API -->|prediction inputs| Models
-    API <-->|save and read observations, predictions,<br/>history, locations, and alerts| DB[(SQLite database)]
-
+    API -->|Current weather and forecast| Forecast
+    API -->|Historical rainfall| Archive
+    API -->|Locations and simulated discharge| Dataset
+    API -->|Prediction features| Models
+    API <-->|Observations, predictions, history,<br/>locations and alerts| DB[(SQLite)]
     API -->|JSON responses| Proxy
     Proxy --> UI
-    UI --> Dashboard[Cards, charts, map,<br/>prediction history, alerts]
+    UI --> Dashboard[Map, weather, rainfall,<br/>prediction and alert views]
 ```
 
-### How a dashboard refresh works
+The map and location selector choose a station. Weather and rainfall refresh from Open-Meteo; river availability and station metadata come from the bundled dataset. Prediction requests use the five ordered model features below. Successful results are persisted, then history and alert routes provide saved values to the dashboard. The river feed is not live, and model outputs use provisional labels.
 
-1. The React dashboard requests locations and dashboard data from the API. While the page is visible, it refreshes data every five minutes by default; the interval can be configured in `frontend/.env.example`.
-2. Vite forwards `/api` requests to FastAPI. In a deployed setup the frontend can use a configured API base URL instead.
-3. FastAPI reads location and river records from the bundled dataset. Weather and rainfall routes request current, forecast, or historical data from Open-Meteo. Successful observations are saved to SQLite with source and provenance information.
-4. For a prediction, the API validates the submitted measurements, passes the five ordered model features to the binary and three-class Random Forest artifacts, and returns the flood probability and risk level. It saves the prediction and may create a deduplicated dashboard alert for high risk.
-5. The dashboard renders the responses. History endpoints read saved records from SQLite for charts and prediction history.
+## Prerequisites
 
-### Component responsibilities and data limits
+- Python 3.10 or newer (Docker uses Python 3.12).
+- Node.js and npm (Docker uses Node.js 22).
+- Docker Desktop and Compose for the container option.
 
-| Component | Responsibility |
-| --- | --- |
-| `frontend/src/` | React dashboard, map, cards, charts, polling, and API client. |
-| `frontend/vite.config.js` | Forwards development `/api` traffic to the backend. |
-| `backend/api/` | FastAPI routes for health, locations, weather, rainfall, river data, predictions, history, and alerts. |
-| `backend/services/` | Open-Meteo requests, prediction persistence, history queries, and dashboard alert creation. |
-| `backend/models/` | Binary flood classifier and three-class risk classifier loaded by the API. |
-| `backend/database/` | SQLite schema, connections, and shared persistence helpers. |
-| `data/` | Processed observations and chronological model training splits. |
+## Local setup (Windows PowerShell)
 
-Weather and rainfall can use live Open-Meteo data. The river route currently reports bundled dataset discharge as simulated; it does not connect to a live gauge feed or provide water levels or verified thresholds. The model labels are provisional and same-day measurements are used, so the prediction is a demonstration output rather than a validated forecast or official warning. Alerts are stored for display in the dashboard; email and SMS delivery are not configured.
+Open two terminals in the repository root.
 
-## Requirements
+### Backend terminal
 
-- Python 3.10 or newer (the backend Docker image uses Python 3.12).
-- Node.js and npm (the frontend Docker image uses Node.js 22).
-- Docker Desktop with Docker Compose, if using the container setup.
+    py -m venv .venv
+    .\.venv\Scripts\Activate.ps1
+    python -m pip install -r requirements-dev.txt
+    Copy-Item .env.example .env
+    python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
 
-## Run locally
+Swagger UI: http://127.0.0.1:8000/docs.
 
-### 1. Start the backend
+### Frontend terminal
 
-From the repository root, create and activate a virtual environment, then install the backend dependencies:
+    cd frontend
+    npm.cmd install
+    Copy-Item .env.example .env
+    npm.cmd run dev -- --host 127.0.0.1
 
-```powershell
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r backend/requirements.txt
-```
+Open http://localhost:5173. npm.cmd works around PowerShell blocking the npm.ps1 script wrapper. Leave both services running while using the app.
 
-Copy `.env.example` to `.env` if you want to customize settings. The defaults work for local development. Start the API from the repository root:
+## Docker Compose
 
-```powershell
-python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
-```
+From the repository root run:
 
-The API is available at `http://127.0.0.1:8000`; interactive API documentation is at `http://127.0.0.1:8000/docs`.
+    docker compose up --build
 
-### 2. Start the frontend
+Compose uses the same browser/API addresses and persists SQLite in the floodwatch_data volume at /app/runtime. The volume does not cover /app/data, so it cannot hide the bundled CSV. docker compose down stops the services while keeping the data volume; docker compose down -v also deletes that database volume.
 
-In a second terminal:
+## Environment configuration
 
-```powershell
-cd frontend
-npm install
-npm run dev
-```
+Copy the example files to local .env files. Real .env files are ignored by Git; do not commit credentials.
 
-Open the Vite URL shown in the terminal (normally `http://localhost:5173`). The frontend uses the same-origin `/api` proxy by default; `frontend/.env.example` documents the frontend settings.
-
-## Run with Docker Compose
-
-From the repository root:
-
-```sh
-docker compose up --build
-```
-
-Open `http://localhost:5173` for the dashboard and `http://localhost:8000/docs` for the API docs. Stop the services with `docker compose down`. The Compose configuration stores the SQLite database in the `floodwatch_data` named volume.
-
-## Configuration
-
-Copy `.env.example` to `.env` in the repository root to override backend settings:
+### Repository root .env
 
 | Variable | Purpose | Default |
 | --- | --- | --- |
-| `DATABASE_PATH` | SQLite database file | `./data/floodwatch.sqlite3` |
-| `API_PROXY_TARGET` | Backend target used by the Vite proxy | `http://127.0.0.1:8000` |
-| `ALERT_API_KEY` | Optional key for protected alert operations | Empty |
-| `AUTO_DASHBOARD_ALERT_RISK_LEVEL` | Risk level at which prediction dashboard alerts are created | `2` |
+| DATABASE_PATH | SQLite file | ./data/floodwatch.sqlite3 |
+| API_PROXY_TARGET | Vite proxy's backend target | http://127.0.0.1:8000 |
+| CORS_ORIGINS | Allowed direct browser origins, comma-separated | http://localhost:5173,http://127.0.0.1:5173 |
+| ALERT_API_KEY | Backend-only secret for manual POST /api/alerts | Empty; manual alert route is disabled until set |
+| AUTO_DASHBOARD_ALERT_RISK_LEVEL | Minimum automatic alert class (0, 1, or 2) | 2 (High Risk) |
 
-The frontend settings in `frontend/.env.example` are `VITE_API_BASE_URL` (default `/api`) and `VITE_DATA_REFRESH_INTERVAL_MS` (default `300000`, or five minutes; minimum `30000`).
+Open-Meteo's public forecast/archive endpoints need no API key. The backend makes these requests with an 8-second timeout and reports provider/network errors as unavailable data. Alert secrets must remain on the backend and be sent as X-API-Key; never expose them through a VITE_ variable.
 
-## API overview
+### frontend/.env
 
-All application endpoints are under `/api` unless noted. See `/docs` for request and response schemas.
+| Variable | Purpose | Default |
+| --- | --- | --- |
+| VITE_API_BASE_URL | API base; /api uses Vite's proxy | /api |
+| VITE_DATA_REFRESH_INTERVAL_MS | Dashboard refresh interval (minimum 30000 ms) | 300000 (5 minutes) |
 
-| Endpoint | Description |
+Restart Vite after changing variables. To call FastAPI directly from the browser, use VITE_API_BASE_URL=http://127.0.0.1:8000/api and include the exact frontend origin in CORS_ORIGINS.
+
+## API endpoints
+
+The live schema is at /docs; the checked-in contract is backend/openapi.json.
+
+| Method and path | Purpose |
 | --- | --- |
-| `GET /` | API identity and documentation links |
-| `GET /api/health` | Backend, model, and database readiness |
-| `GET /api/locations` | Search bundled dataset locations; accepts `query`, or a `latitude` and `longitude` pair |
-| `GET /api/weather` | Weather observations for a location |
-| `GET /api/rainfall` | Rainfall observations for a location |
-| `GET /api/river-level` | Bundled river/discharge records; live gauge levels are unavailable |
-| `POST /api/predict` | Generate and store a dashboard flood prediction |
-| `GET /api/predictions` | List saved predictions; supports `limit` and `offset` |
-| `GET /api/history` | Location-filtered chart history |
-| `GET /api/alerts` | List dashboard notifications |
-| `GET /api/model-status` | Three-class model availability and metadata |
-| `POST /api/model/predict` | Predict a risk category from the trained dataset model inputs |
+| GET /api/health | Backend, database, and model readiness (ok or degraded) |
+| GET /api/locations | Bundled stations; optional query or paired coordinates |
+| GET /api/weather?latitude=…&longitude=… | Current weather/daily values from Open-Meteo Forecast |
+| GET /api/rainfall?latitude=…&longitude=… | Current, historical, and forecast precipitation from Open-Meteo |
+| GET /api/river-level | Bundled discharge records, marked simulated; no live water level |
+| POST /api/predict | Binary flood and three-class risk result; saved to SQLite and may create a dashboard notice |
+| GET /api/predictions?limit=20&offset=0 | Saved predictions |
+| GET /api/history?locationId=… | Per-location rainfall, measured river-level, and prediction series |
+| GET /api/alerts | Dashboard notices |
+| POST /api/alerts | Authenticated, deduplicated high-risk notice (X-API-Key) |
+| GET /api/model-status | Three-class model state and metadata |
+| POST /api/model/predict | Alternate dataset-model endpoint with its own Pydantic request |
 
-Weather and rainfall data are retrieved through Open-Meteo services. Provider connectivity is needed for live weather responses; prediction and historical dataset features use the bundled data and model artifacts.
+Frontend requests for health, locations, weather, rainfall, river, predictions, history, alerts, and prediction creation are centralized in frontend/src/services/api.js.
 
-## Data and models
+## Model inputs and outputs
 
-The API uses the pre-existing binary model in `backend/models/flood_random_forest.joblib` and the three-class model in `backend/models/flood_risk_level_random_forest.joblib`. The three-class model can be rebuilt from the supplied chronological splits with:
+POST /api/predict requires these numeric model features, in this order:
 
-```sh
-python -m backend.train_risk_model
-```
+1. rainMm — rainfall in mm, non-negative.
+2. temperatureMeanC — daily mean temperature in °C.
+3. relativeHumidityMeanPct — 0–100%.
+4. riverDischargeM3s — discharge in m³/s, non-negative; no live gauge is configured.
+5. soilMoisture0To100cmM3m3 — 0–1 m³/m³.
 
-The training and preprocessing utilities under `ml/` and `backend/` support dataset preparation, chronological splitting, model training, and evaluation. Review the scripts and their input requirements before running a pipeline step; some preparation steps generate or overwrite files under `data/`.
+FastAPI maps the request into the ordered feature names stored in the model artifacts and rejects incompatible features. The binary Random Forest returns floodOutcome (0 = No Flood, 1 = Flood) and its positive-class probability from predict_proba. A separate trained classifier returns floodRiskLevel (0 = Low Risk, 1 = Medium Risk, 2 = High Risk). The displayed percentage is the binary model probability, not the three-class model's confidence. Both outputs are demonstrations based on provisional labels.
 
-The bundled dataset labels are provisional. Dataset-derived predictions are marked simulated, and a model output is not a verified flood event. The project has no verified river-level thresholds or configured external warning delivery.
+The prediction request also requires a timestamp, coordinates, provenance, and precipitationMm. precipitationMm records current precipitation for context; it is separate from the five features passed to the classifiers. The UI sends these fields along with the selected station metadata.
 
-## Tests
+Artifacts are in backend/models/. Rebuild the three-class artifact from supplied splits using python -m backend.train_risk_model; the binary artifact is also required by /api/predict.
 
-Install the development requirements and run the test suite from the repository root:
+## SQLite and alerts
 
-```sh
-python -m pip install -r requirements-dev.txt
-python -m pytest
-```
+Startup initializes missing tables and retains existing database records. Prediction rows include location, timestamp, inputs, flood result, risk level, and provenance. Dashboard notices are stored and deduplicated by location, risk class, and day. Email/SMS are reported as not configured and are not sent.
 
-Weather provider calls are mocked in the API tests; the suite does not require live Open-Meteo connectivity.
+## Testing and production build
+
+Run backend tests from the repository root with the virtual environment active:
+
+    python -m pytest
+
+Provider requests are mocked and SQLite is isolated per test. Build the frontend from frontend/:
+
+    npm.cmd run build
+
+## Troubleshooting
+
+- **502/API network error:** Run both services. Check http://127.0.0.1:8000/api/health, confirm root API_PROXY_TARGET, and restart Vite after environment changes.
+- **Health reports degraded:** Check /api/model-status, backend startup logs, and both model artifacts under backend/models/.
+- **No station markers:** Ensure data/raw/flood_data.csv is present. It supplies /api/locations and is kept eligible for version control. Compose mounts the database volume at /app/runtime to preserve /app/data.
+- **Weather/rainfall unavailable while health is OK:** These routes need outbound access to Open-Meteo; retry after network/provider recovery.
+- **River level unavailable:** Expected until an authorized gauge source is configured. Dataset discharge is simulated, not a measured water level.
+- **Prediction button disabled:** Select a station, ensure both model artifacts loaded, and provide all five required values. Humidity, discharge, and soil moisture are not silently invented.
+- **CORS error:** Prefer the /api Vite proxy. For direct calls, add the exact origin to root CORS_ORIGINS and restart FastAPI.
+- **Manual alert returns 503/401:** Configure a strong backend ALERT_API_KEY and send it as X-API-Key; never put it in frontend configuration.

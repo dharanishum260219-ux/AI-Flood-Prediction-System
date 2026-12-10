@@ -44,3 +44,7 @@ main [id]{scroll-margin-top:18px}
 .map-section-head{margin-top:22px}
 .current-conditions-head{margin-top:22px}
 @media(max-width:650px){.api-connection-error{align-items:flex-start;flex-direction:column}.api-connection-error button{align-self:flex-end}.map-section-head,.current-conditions-head{margin-top:18px}}
+.risk-result-badge{display:inline-flex;width:max-content;padding:4px 7px;border-radius:4px}
+.risk-result-badge.risk-0{color:#246b45;background:#e7f3e9}
+.risk-result-badge.risk-1{color:#8b6413;background:#fff3d6}
+.risk-result-badge.risk-2{color:#a43c32;background:#fde9e6}
