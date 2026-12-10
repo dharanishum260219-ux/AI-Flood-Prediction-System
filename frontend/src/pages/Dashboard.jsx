@@ -33,6 +33,7 @@ export default function Dashboard() {
   const [rainfall, setRainfall] = useState(null);
   const [riverReadings, setRiverReadings] = useState([]);
   const [errors, setErrors] = useState({});
+  const [overviewError, setOverviewError] = useState('');
   const [predictions, setPredictions] = useState([]);
   const [chartHistory, setChartHistory] = useState(null);
   const [chartError, setChartError] = useState('');
@@ -57,11 +58,13 @@ export default function Dashboard() {
     const [healthResult, locationsResult, predictionsResult, alertsResult] = await Promise.allSettled([
       getHealth(), getLocations(), getPredictions(20), getAlerts(50),
     ]);
+    setOverviewError(healthResult.status === 'rejected' ? healthResult.reason.message : '');
     setHealth(healthResult.status === 'fulfilled' ? healthResult.value : null);
     if (locationsResult.status === 'fulfilled') {
       const rows = locationsResult.value;
       setLocations(rows);
       setSelectedId((current) => current && rows.some((item) => item.locationId === current) ? current : rows[0]?.locationId || '');
+      setErrors((current) => ({ ...current, locations: '' }));
     } else setErrors((current) => ({ ...current, locations: locationsResult.reason.message }));
     if (predictionsResult.status === 'fulfilled') setPredictions(predictionsResult.value);
     if (alertsResult.status === 'fulfilled') setAlerts(alertsResult.value);
@@ -185,14 +188,21 @@ export default function Dashboard() {
 
       <div className="notice"><AlertTriangle size={17} /><div><b>Research prototype — not an official warning</b><span>Model labels are provisional. Predictions are not validated emergency guidance.</span></div><a href="https://hydrology.gov.np/" target="_blank" rel="noreferrer">Official DHM <ArrowUpRight size={13} /></a></div>
 
-      <section className="section-head" id="weather"><div><h2>Current conditions</h2><p>Provider, measurement time, and unavailable readings are clearly marked.</p></div>
+      <section className="section-head" id="weather"><div><h2>Choose a monitoring station</h2><p>Select a station here or directly on the map to load its readings and history.</p></div>
         <label className="station-select"><MapPin size={14} /><select aria-label="Select monitoring location" value={selectedId} onChange={(event) => setSelectedId(event.target.value)} disabled={!locations.length}>
           {locations.map((item) => <option key={item.locationId} value={item.locationId}>{item.name} · {item.river || 'station'}</option>)}
         </select></label>
       </section>
       {loading && <div className="inline-status">Connecting to FloodWatch APIs…</div>}
+      {!loading && overviewError && <div className="inline-error api-connection-error" role="alert"><div><b>Could not connect to the FloodWatch API.</b><span>{overviewError}</span><small>For local development, start the backend with <code>python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000</code>, then refresh.</small></div><button type="button" onClick={() => loadOverview(true)}>Retry</button></div>}
       {!loading && !locations.length && <div className="inline-error">{errors.locations || 'No stations were returned by the locations API.'}</div>}
 
+      <section className="section-head map-section-head"><div><h2>Monitoring station map</h2><p>Choose a marker to update the readings, prediction inputs, and history below.</p></div></section>
+      <Suspense fallback={<div className="inline-status">Loading map…</div>}>
+        <FloodMap locations={locations} selectedId={selectedId} onSelect={setSelectedId} predictions={predictions} riverReadings={riverReadings} />
+      </Suspense>
+
+      <section className="section-head current-conditions-head"><div><h2>Current conditions</h2><p>Provider, measurement time, and unavailable readings are clearly marked.</p></div></section>
       <section className="live-metrics">
         <WeatherCard weather={weather} error={errors.weather} />
         <RainfallCard rainfall={rainfall} error={errors.rainfall} />
@@ -226,10 +236,6 @@ export default function Dashboard() {
         </section>
       </Suspense>
 
-      <section className="section-head locations-head"><div><h2>Interactive flood risk map</h2><p>Select a station to view its saved prediction and station information.</p></div></section>
-      <Suspense fallback={<div className="inline-status">Loading map…</div>}>
-        <FloodMap locations={locations} selectedId={selectedId} onSelect={setSelectedId} predictions={predictions} riverReadings={riverReadings} />
-      </Suspense>
       <footer>FLOODWATCH · RESEARCH PROTOTYPE <span>Follow local authorities for safety information.</span></footer>
     </main>
   </div>;

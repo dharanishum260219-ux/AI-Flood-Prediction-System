@@ -27,3 +27,20 @@
 .automatic-update-status{display:flex;justify-content:space-between;align-items:center;margin:-11px 0 12px;color:#7c8980;font-size:8px}.automatic-update-status span{display:flex;align-items:center;gap:5px;font:500 7px var(--mono);letter-spacing:.3px;color:#587563}.automatic-update-status i{width:6px;height:6px;background:#69a27b;border-radius:50%;box-shadow:0 0 0 3px #69a27b22}.automatic-update-status small{font-size:8px;color:#929c95}.auto-prediction-status{margin:7px 0 0;color:#728879;font-size:8px}
 .refresh-warning{display:block;margin-top:5px;color:#9a733d;font-size:7px;line-height:1.4}
 @media(max-width:650px){.automatic-update-status{align-items:flex-start;flex-direction:column;gap:5px;margin-top:-7px}.automatic-update-status small{font-size:7px}}
+
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+main [id]{scroll-margin-top:18px}
+.nav-item{transition:background-color .16s ease,color .16s ease}
+.nav-item:hover,.nav-item:focus-visible{background:#203d35;color:#f4f8f2;outline:none}
+.nav-item.active{box-shadow:inset 2px 0 #b9d2ad}
+.api-connection-error{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.api-connection-error>div{display:grid;gap:5px;min-width:0}
+.api-connection-error b{color:#923d30;font-size:10px}
+.api-connection-error span,.api-connection-error small{font-size:9px;line-height:1.45}
+.api-connection-error small{color:#816c64}
+.api-connection-error code{font-size:8px;overflow-wrap:anywhere}
+.api-connection-error button{flex:0 0 auto;padding:7px 12px;border:1px solid #e3bdb3;border-radius:4px;background:#fff;color:#8e4035;font:600 9px var(--sans);cursor:pointer}
+.api-connection-error button:hover,.api-connection-error button:focus-visible{background:#fff2ee;outline:2px solid #e8c2b8}
+.map-section-head{margin-top:22px}
+.current-conditions-head{margin-top:22px}
+@media(max-width:650px){.api-connection-error{align-items:flex-start;flex-direction:column}.api-connection-error button{align-self:flex-end}.map-section-head,.current-conditions-head{margin-top:18px}}

@@ -1,15 +1,39 @@
 import { Activity, AlertTriangle, CloudRain, Database, LayoutDashboard, Map, Waves } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 export default function Navbar() {
+  const [activeSection, setActiveSection] = useState(window.location.hash.slice(1) || 'top');
+
+  useEffect(() => {
+    const sectionIds = ['top', 'weather', 'map', 'analysis', 'predictions', 'alerts'];
+    const sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean);
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (visible) setActiveSection(visible.target.id);
+    }, { rootMargin: '-15% 0px -70% 0px', threshold: [0, 0.2, 0.5] });
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  const link = (id, label, Icon) => <a
+    className={`nav-item ${activeSection === id ? 'active' : ''}`}
+    href={`#${id}`}
+    aria-label={label}
+    aria-current={activeSection === id ? 'location' : undefined}
+    title={label}
+    onClick={() => setActiveSection(id)}
+  ><Icon size={16} />{label}</a>;
+
   return <nav className="sidebar" aria-label="Main navigation">
     <a className="brand" href="#top"><span className="brand-icon"><Waves size={19} /></span><span>floodwatch<small>RESEARCH CONSOLE</small></span></a>
     <div className="nav-label">WORKSPACE</div>
-    <a className="nav-item active" href="#top"><LayoutDashboard size={16} />Overview</a>
-    <a className="nav-item" href="#weather"><CloudRain size={16} />Weather & rainfall</a>
-    <a className="nav-item" href="#analysis"><Activity size={16} />Risk analysis</a>
-    <a className="nav-item" href="#map"><Map size={16} />Map & locations</a>
-    <a className="nav-item" href="#predictions"><Database size={16} />Predictions</a>
-    <a className="nav-item" href="#alerts"><AlertTriangle size={16} />Alerts</a>
+    {link('top', 'Overview', LayoutDashboard)}
+    {link('weather', 'Weather & rainfall', CloudRain)}
+    {link('map', 'Map & locations', Map)}
+    {link('analysis', 'Risk analysis', Activity)}
+    {link('predictions', 'Predictions', Database)}
+    {link('alerts', 'Alerts', AlertTriangle)}
     <div className="side-foot"><span className="demo-label"><i /> PROTOTYPE MODE</span><p>For research and demonstration only. Not an official warning service.</p><div className="account"><b>FR</b><span>Flood research<small>Local workspace</small></span></div></div>
   </nav>;
 }
