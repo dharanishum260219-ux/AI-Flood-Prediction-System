@@ -54,7 +54,13 @@ function riverDetails(location, readings) {
   return `Gauge ${Number(reading.waterLevelM).toFixed(2)} m · observed ${new Date(reading.observedAt).toLocaleString()}`;
 }
 
-export default function FloodMap({ locations = [], selectedId, onSelect, predictions = [], riverReadings = [] }) {
+const TILE_STYLES = {
+  street: { label: 'Street', url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' },
+  satellite: { label: 'Satellite', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', attribution: 'Tiles &copy; Esri' },
+  dark: { label: 'Dark', url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', attribution: '&copy; OpenStreetMap &copy; CARTO' },
+};
+
+export default function FloodMap({ locations = [], selectedId, onSelect, predictions = [], riverReadings = [], tileStyle = 'street', onTileStyleChange = () => {} }) {
   const [search, setSearch] = useState('');
   const searchable = useMemo(() => locations.filter((item) => Number.isFinite(item.latitude) && Number.isFinite(item.longitude)), [locations]);
   const matches = useMemo(() => {
@@ -93,7 +99,7 @@ export default function FloodMap({ locations = [], selectedId, onSelect, predict
     <div className="map-frame">
       <MapContainer center={center} zoom={mapFocus ? 7 : 6} scrollWheelZoom className="flood-map">
         <Recenter center={center} />
-        <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+        <TileLayer key={tileStyle} attribution={TILE_STYLES[tileStyle]?.attribution || TILE_STYLES.street.attribution} url={TILE_STYLES[tileStyle]?.url || TILE_STYLES.street.url} />
         {matches.map((location) => {
           const prediction = latestPredictionFor(location, predictions);
           return <Marker key={location.locationId} position={[location.latitude, location.longitude]} icon={markerIcon(prediction?.floodRiskLevel, location.locationId === selectedId)} eventHandlers={{ click: () => onSelect(location.locationId) }}>
@@ -109,6 +115,9 @@ export default function FloodMap({ locations = [], selectedId, onSelect, predict
           </Marker>;
         })}
       </MapContainer>
+      <div className="map-layer-switch" role="group" aria-label="Map style">
+        {Object.entries(TILE_STYLES).map(([key, style]) => <button type="button" key={key} className={tileStyle === key ? 'active' : ''} aria-pressed={tileStyle === key} onClick={() => onTileStyleChange(key)}>{style.label}</button>)}
+      </div>
     </div>
 
     <div className="map-legend" aria-label="Map risk legend">
