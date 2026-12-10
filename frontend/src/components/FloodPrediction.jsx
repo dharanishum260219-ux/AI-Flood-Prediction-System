@@ -7,6 +7,11 @@ const initialInputs = {
   riverDischargeM3s: '', soilMoisture0To100cmM3m3: '',
 };
 const riskNames = ['Low Risk', 'Medium Risk', 'High Risk'];
+const inputLabels = {
+  precipitationMm: 'Current precipitation', rainMm: 'Rainfall total',
+  temperatureMeanC: 'Temperature mean', relativeHumidityMeanPct: 'Humidity mean',
+  riverDischargeM3s: 'River discharge', soilMoisture0To100cmM3m3: 'Soil moisture',
+};
 const dischargeTestSamples = [
   { label: 'Lower sample', percentile: 'p10', value: 0.11 },
   { label: 'Median sample', percentile: 'median', value: 1.4 },
@@ -50,12 +55,14 @@ export default function FloodPrediction({ location, weather, rainfall, modelRead
     setInputs((current) => ({ ...current, [name]: value }));
     if (name === 'riverDischargeM3s') setDischargeTestSample(null);
     setResult(null);
+    setError('');
   }
 
   function useDischargeTestSample(sample) {
     setInputs((current) => ({ ...current, riverDischargeM3s: String(sample.value) }));
     setDischargeTestSample(sample);
     setResult(null);
+    setError('');
   }
 
   function inputsWithLatestWeather(baseInputs) {
@@ -68,9 +75,35 @@ export default function FloodPrediction({ location, weather, rainfall, modelRead
   }
 
   async function runPrediction(baseInputs, automatic = false) {
-    if (!location || requestInFlight.current) return;
+    if (requestInFlight.current) return;
+    if (!location) {
+      setError('Select a configured monitoring station before running a prediction.');
+      return;
+    }
+    if (!modelReady) {
+      setError('The FastAPI backend or one of its XGBoost models is unavailable. Start the backend and check its health before predicting.');
+      return;
+    }
     const currentInputs = inputsWithLatestWeather(baseInputs);
-    if (!Object.values(currentInputs).every((value) => value !== '' && Number.isFinite(Number(value)))) return;
+    const missing = Object.entries(currentInputs)
+      .filter(([, value]) => value === '' || !Number.isFinite(Number(value)))
+      .map(([name]) => inputLabels[name]);
+    if (missing.length) {
+      setError(`Enter valid measurements for: ${missing.join(', ')}.`);
+      return;
+    }
+    const values = Object.fromEntries(Object.entries(currentInputs).map(([name, value]) => [name, Number(value)]));
+    const invalid = [];
+    if (values.precipitationMm < 0) invalid.push('Current precipitation must be 0 mm or greater');
+    if (values.rainMm < 0) invalid.push('Rainfall total must be 0 mm or greater');
+    if (values.temperatureMeanC < -60 || values.temperatureMeanC > 60) invalid.push('Temperature mean must be between -60 and 60 °C');
+    if (values.relativeHumidityMeanPct < 0 || values.relativeHumidityMeanPct > 100) invalid.push('Humidity mean must be between 0 and 100%');
+    if (values.riverDischargeM3s < 0) invalid.push('River discharge must be 0 m³/s or greater');
+    if (values.soilMoisture0To100cmM3m3 < 0 || values.soilMoisture0To100cmM3m3 > 1) invalid.push('Soil moisture must be between 0 and 1 m³/m³');
+    if (invalid.length) {
+      setError(`${invalid.join('. ')}.`);
+      return;
+    }
     requestInFlight.current = true;
     setBusy(true);
     setError('');
@@ -121,12 +154,11 @@ export default function FloodPrediction({ location, weather, rainfall, modelRead
     runPrediction(inputs);
   }
 
-  const complete = Object.values(inputs).every((value) => value !== '' && Number.isFinite(Number(value)));
   const riskName = result ? riskNames[result.floodRiskLevel] : '';
 
   return <article className="panel analysis" id="analysis">
     <div className="data-panel-title"><div className="data-panel-icon"><Activity size={15} /></div><div><h3>XGBoost analysis</h3><p>Daily measurements; unknown inputs are never filled automatically.</p></div><span className="model-tag">{modelReady ? 'READY' : 'UNAVAILABLE'}</span></div>
-    <form onSubmit={submit}>
+    <form onSubmit={submit} noValidate>
       <div className="form-data-note"><b>Review source and measurement time.</b> Weather and rainfall update periodically. After the first successful prediction, the model recalculates when its fresh rainfall or temperature features change. Humidity mean, discharge, and soil moisture remain user supplied.</div>
       <div className="input-grid connected-inputs">
         <label>Current precipitation<span>mm · Open-Meteo</span><input name="precipitationMm" type="number" min="0" step="any" required value={inputs.precipitationMm} onChange={updateInput} /></label>
@@ -138,10 +170,11 @@ export default function FloodPrediction({ location, weather, rainfall, modelRead
         </div>
         <label>Soil moisture (0–100 cm)<span>m³/m³ · measured input</span><input name="soilMoisture0To100cmM3m3" type="number" min="0" max="1" step="any" required value={inputs.soilMoisture0To100cmM3m3} onChange={updateInput} /></label>
       </div>
-      <button className="primary-button" type="submit" disabled={busy || !location || !modelReady || !complete}>{busy ? 'Calculating…' : 'Run XGBoost analysis'} <ArrowUpRight size={14} /></button>
+      {!modelReady && <p className="error" role="status">Connect to the FastAPI backend and load both XGBoost models before predicting.</p>}
+      <button className="primary-button" type="submit" disabled={busy || !location || !modelReady} aria-describedby="prediction-button-help">{busy ? 'Calculating…' : 'Run XGBoost analysis'} <ArrowUpRight size={14} /></button>
+      <small id="prediction-button-help" className="prediction-button-help">{!location ? 'Select a monitoring station first.' : !modelReady ? 'Prediction is unavailable until the backend and models are ready.' : 'Click to check required measurements and request a real model prediction.'}</small>
       {error && <p className="error" role="alert">{error}</p>}
       {autoStatus && <p className="auto-prediction-status" aria-live="polite">{autoStatus}</p>}
-      {!modelReady && <p className="error">One or more model artifacts are unavailable.</p>}
     </form>
     {result && <div className="prediction-result" role="status">
       <div className="result-head"><span>PREDICTION · PROVISIONAL LABELS</span><b>NOT AN ALERT</b></div>
