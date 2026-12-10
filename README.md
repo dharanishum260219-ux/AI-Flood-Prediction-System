@@ -27,6 +27,10 @@ tests/                 API, dataset, database, OpenAPI, model and integration te
 
 ## Architecture
 
+Project repository architecture diagram:
+
+[![Architecture diagram of dharanishum260219-ux/ai-flood-prediction-system](https://gitdiagram.com/dharanishum260219-ux/ai-flood-prediction-system/diagram.png)](https://gitdiagram.com/dharanishum260219-ux/ai-flood-prediction-system?utm_source=readme&utm_medium=picture)
+
 ```mermaid
 flowchart LR
   Browser[React dashboard :5173] -->|Axios /api| Vite[Vite proxy]
